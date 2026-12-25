@@ -1,0 +1,27 @@
+# Gradle & build
+.gradle/
+.kotlin/
+build/
+**/build/
+local.properties
+*.iml
+.idea/
+captures/
+.cxx/
+*.hprof
+
+# Rahasia penandatanganan (jangan di-commit)
+keystore.properties
+keystore/
+*.jks
+*.keystore
+
+# Hasil build
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# OS / editor
+.DS_Store
+Thumbs.db

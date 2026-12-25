@@ -1,0 +1,6 @@
+<resources>
+    <color name="soa_bg">#FFF7F8FA</color>
+    <color name="soa_white">#FFFFFFFF</color>
+    <color name="soa_accent">#FF1D4ED8</color>
+    <color name="ic_launcher_background">#FF1D4ED8</color>
+</resources>

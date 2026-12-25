@@ -1,0 +1,1166 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SOA Scanner — Prototype</title>
+<style>@font-face{font-family:'Inter';src:url('fonts/Inter.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:block}
+
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#E8ECF1;color:#0F172A;font-family:'Inter',system-ui,sans-serif;font-size:13px;line-height:1.35;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;font-variant-numeric:tabular-nums;font-feature-settings:'tnum' 1;text-rendering:optimizeLegibility}
+h1,h2,h3,h4,p{margin:0}
+svg{display:block}
+.ic{width:21px;height:21px;flex:none}
+.grow{flex:1}
+
+/* ================= board / presentation chrome ================= */
+.page{max-width:1372px;margin:0 auto;padding:34px 34px 56px}
+.phead{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:2px 6px 24px}
+.plock{display:flex;align-items:center;gap:14px}
+.plock .plogo{height:25px;width:auto;color:#0F172A}
+.plock .psep{width:1px;height:30px;background:#C3CDD8}
+.phead h1{font-size:25px;font-weight:800;letter-spacing:-.035em;line-height:1}
+.phead h1 em{font-style:normal;font-weight:600;color:#5B6B80}
+.phead p{margin-top:8px;font-size:12px;color:#64748B;letter-spacing:.005em}
+.pspec{text-align:right;font-size:11px;line-height:1.75;color:#64748B;white-space:nowrap}
+.pspec b{color:#334155;font-weight:700}
+.board{display:flex;flex-wrap:wrap;gap:26px;align-items:flex-start}
+.shot{width:414px;background:#fff;border:1px solid #D5DDE6;border-radius:18px;padding:15px 19px 22px}
+.shot-head{display:flex;align-items:baseline;gap:9px;padding:2px 2px 13px}
+.shot-idx{font-size:10.5px;font-weight:800;letter-spacing:.1em;color:#1D4ED8}
+.shot-title{font-size:13px;font-weight:700;letter-spacing:-.012em}
+.shot-tag{margin-left:auto;font-size:9.5px;font-weight:700;letter-spacing:.07em;color:#9AA7B7;text-transform:uppercase}
+.device{width:374px;height:814px;margin:0 auto;background:#0B1220;border-radius:36px;padding:7px;box-shadow:0 18px 34px -26px rgba(15,23,42,.5),0 2px 6px rgba(15,23,42,.14)}
+.screen{position:relative;width:360px;height:800px;border-radius:29px;overflow:hidden;background:#F7F8FA;display:flex;flex-direction:column}
+.pfoot{max-width:1300px;margin:26px auto 0;padding:0 12px;font-size:11px;line-height:1.7;color:#64748B}
+.pfoot b{color:#334155;font-weight:700}
+
+/* ================= shared app chrome ================= */
+.statusbar{height:30px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 19px 0 22px;font-size:12px;font-weight:600;letter-spacing:.01em;color:#0F172A}
+.statusbar.ondark{color:#fff}
+.sbclock{font-weight:700}
+.sbic{display:flex;align-items:center;gap:5px}
+.sbic svg{height:11px;width:auto}
+.chrome{flex:none;background:#fff;border-bottom:1px solid #E2E8F0}
+.bar{height:56px;flex:none;display:flex;align-items:center;padding:0 10px 0 6px;gap:2px}
+.bar .ttl{font-size:15.5px;font-weight:700;letter-spacing:-.015em}
+.bar .ttlblock{min-width:0}
+.bar .tsub{margin-top:1px;font-size:10.5px;font-weight:500;color:#64748B;letter-spacing:.005em}
+.iconbtn{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none;color:#334155}
+.iconbtn.shift{margin-left:auto;margin-right:-2px}
+.btn{height:52px;border-radius:11px;display:flex;align-items:center;justify-content:center;gap:8px;background:#1D4ED8;color:#fff;font-size:15px;font-weight:700;letter-spacing:-.01em;flex:none;padding:0 14px}
+.btn .ic{width:18px;height:18px}
+.btn.outline{background:#fff;border:1px solid #CBD5E1;color:#0F172A}
+.btn.muted{background:#EDF1F6;color:#334155}
+.dock{flex:none;background:#fff;border-top:1px solid #E2E8F0;padding:12px 16px 0}
+.dock .btn{width:100%}
+.navbar{height:24px;display:flex;align-items:center;justify-content:center;flex:none}
+.navbar span{width:100px;height:4px;border-radius:99px;background:#0B1220;opacity:.86}
+
+/* badges + status palette */
+.badge{display:inline-flex;align-items:center;justify-content:center;gap:3px;height:20px;padding:0 6px;border-radius:5px;font-size:9.5px;font-weight:800;letter-spacing:.035em;color:#fff;white-space:nowrap;line-height:1}
+.badge .ic{width:10px;height:10px;stroke-width:3.2}
+.b-pas{background:#16A34A}
+.b-kurang{background:#D97706}
+.b-lebih{background:#DC2626}
+.b-belum{background:#64748B}
+.b-list{background:#7E22CE}
+.pill{margin-left:auto;flex:none;height:20px;padding:0 7px;border-radius:5px;display:inline-flex;align-items:center;font-size:9.5px;font-weight:800;letter-spacing:.07em}
+.pill.aktif{background:#E8F0FE;color:#1D4ED8}
+.pill.selesai{background:#EEF2F6;color:#64748B}
+
+/* ================= 01 home ================= */
+.homebar{padding-left:16px;gap:0}
+.hlogo{height:19px;width:auto;color:#0F172A;flex:none}
+.vsep{width:1px;height:22px;background:#E2E8F0;margin:0 12px;flex:none}
+.hname{font-size:15px;font-weight:700;letter-spacing:-.015em}
+.homebar .iconbtn{margin-left:auto;margin-right:-4px}
+.homebody{flex:1;min-height:0;padding:14px 16px 0;display:flex;flex-direction:column;overflow:hidden}
+.krow{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:9px}
+.klabel{font-size:10.5px;font-weight:800;letter-spacing:.09em;color:#64748B}
+.kcount{font-size:11px;font-weight:500;color:#64748B;letter-spacing:.01em}
+.slabel{display:flex;align-items:center;gap:6px;font-size:10px;font-weight:800;letter-spacing:.09em;color:#64748B;margin:15px 2px 7px}
+.slabel b{font-weight:800;color:#8091A5}
+.slabel .dot{width:6px;height:6px;border-radius:99px;background:#1D4ED8;flex:none}
+.slabel.done .dot{background:#94A3B8}
+.ses{background:#fff;border:1px solid #E2E8F0;border-radius:13px;padding:12px 14px 12px}
+.ses + .ses{margin-top:8px}
+.ses-top{display:flex;align-items:center;gap:8px}
+.ses-name{font-size:15.5px;font-weight:700;letter-spacing:-.018em;line-height:1.2}
+.ses-meta{margin-top:2px;font-size:11px;color:#64748B;letter-spacing:.005em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ses-meta b{font-weight:600;color:#475569}
+.ses-prog{display:flex;align-items:baseline;justify-content:space-between;margin-top:10px}
+.ses-prog .lab{font-size:11.5px;font-weight:500;color:#475569}
+.ses-prog .lab b{font-size:12.5px;font-weight:800;color:#0F172A;letter-spacing:.01em}
+.ses-prog .lab .pas{color:#16A34A;font-weight:800}
+.ses-prog .pct{font-size:10.5px;font-weight:600;color:#64748B}
+.pbar{height:6px;background:#E8EDF3;border-radius:99px;margin-top:5px;overflow:hidden}
+.pbar i{display:block;height:100%;border-radius:99px;background:#16A34A}
+.ses-stats{display:flex;gap:13px;margin-top:8px;font-size:11px;color:#64748B;letter-spacing:.005em}
+.ses-stats span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.ses-stats b{font-weight:700;color:#334155}
+.sdot{width:6px;height:6px;border-radius:99px;flex:none}
+.dot-amber{background:#D97706}.dot-red{background:#DC2626}.dot-slate{background:#94A3B8}.dot-green{background:#16A34A}.dot-purple{background:#7E22CE}
+.ses.done{padding:10px 14px}
+.ses.done .ses-name{font-size:14px;color:#334155}
+.ses.done .ses-meta{margin-top:2px}
+.ses.done .pas-inline{color:#16A34A;font-weight:700}
+.foothint{margin-top:auto;padding:14px 0 10px;text-align:center;font-size:10.5px;color:#64748B;letter-spacing:.01em}
+
+/* ================= 02 import ================= */
+.impbody{flex:1;min-height:0;padding:15px 16px 0;display:flex;flex-direction:column;overflow:hidden}
+.filecard{display:flex;align-items:center;gap:11px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px 6px 10px 11px;flex:none}
+.ficon{width:40px;height:44px;border-radius:8px;background:#EEF2F7;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;color:#334155}
+.ficon .ic{width:16px;height:16px}
+.ficon b{font-size:8.5px;font-weight:800;letter-spacing:.06em;margin-top:1px}
+.fmeta{min-width:0;flex:1}
+.fname{font-size:13px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fsub{font-size:10.5px;color:#64748B;margin-top:2px;letter-spacing:.01em}
+.fchange{flex:none;height:40px;padding:0 10px;display:flex;align-items:center;font-size:12.5px;font-weight:700;color:#1D4ED8}
+.sec{display:flex;align-items:baseline;justify-content:space-between;margin:15px 2px 8px;flex:none}
+.sec h4{font-size:10px;font-weight:800;letter-spacing:.09em;color:#64748B}
+.sec span{font-size:10px;color:#64748B;font-weight:500;letter-spacing:.005em}
+.panelcard{background:#fff;border:1px solid #E2E8F0;border-radius:12px;overflow:hidden;flex:none}
+.maprow{display:flex;align-items:center;gap:8px;height:46px;padding:0 9px 0 12px}
+.maprow + .maprow{border-top:1px solid #EFF2F6}
+.maplab{width:97px;flex:none;font-size:10px;font-weight:800;letter-spacing:.07em;color:#0F172A}
+.mapctl{flex:1;min-width:0;height:32px;border:1px solid #DCE3EB;border-radius:8px;background:#F8FAFC;display:flex;align-items:center;gap:6px;padding:0 7px}
+.colchip{flex:none;width:19px;height:19px;border-radius:4px;background:#fff;border:1px solid #DCE3EB;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;color:#475569}
+.mapval{font-size:10.5px;font-weight:700;letter-spacing:.035em;color:#334155;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.mapctl .ic{width:14px;height:14px;color:#8091A5;flex:none}
+.tbl{background:#fff;border:1px solid #E2E8F0;border-radius:12px;overflow:hidden;flex:none}
+.trow{display:flex;align-items:center;height:32px;padding:0 10px;font-size:11px}
+.trow + .trow{border-top:1px solid #F1F4F8}
+.trow.th{height:29px;background:#F8FAFC;font-size:8.5px;font-weight:800;letter-spacing:.09em;color:#64748B;border-bottom:1px solid #E9EEF4}
+.tc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c-no{width:23px;flex:none;color:#64748B;font-weight:600}
+.c-id{width:71px;flex:none;font-weight:700;letter-spacing:.035em;color:#0F172A}
+.c-nama{flex:1;min-width:0;padding-right:8px;color:#1E293B;font-weight:500}
+.c-qty{width:32px;flex:none;text-align:right;font-weight:700;color:#0F172A}
+.imeta{margin-top:10px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:9px 12px;display:flex;flex-direction:column;gap:7px;flex:none}
+.imrow{display:flex;gap:7px;align-items:flex-start;font-size:10.5px;line-height:1.45;color:#64748B;letter-spacing:.005em}
+.imrow .ic{width:14px;height:14px;margin-top:1px;flex:none;color:#1D4ED8}
+.imrow .ic.ok{color:#16A34A;stroke-width:2.4}
+.imrow b{color:#334155;font-weight:700}
+
+/* ================= 03 scan ================= */
+.scam{position:relative;flex:none;height:380px;background:#1B222B;overflow:hidden}
+.camscene{position:absolute;left:0;top:0;width:100%;height:100%}
+.camvig{position:absolute;inset:0;background:radial-gradient(115% 95% at 50% 42%,rgba(0,0,0,0) 46%,rgba(4,8,14,.55) 100%);pointer-events:none;z-index:1}
+.scanwin{position:absolute;left:34px;top:112px;width:292px;height:148px;border-radius:12px;border:1px solid rgba(255,255,255,.17);box-shadow:0 0 0 600px rgba(6,10,17,.30);z-index:2}
+.scanwin .cnr{position:absolute;width:24px;height:24px;border:3px solid #fff;border-radius:2px}
+.cnr.tl{left:-1px;top:-1px;border-right:none;border-bottom:none;border-top-left-radius:12px}
+.cnr.tr{right:-1px;top:-1px;border-left:none;border-bottom:none;border-top-right-radius:12px}
+.cnr.bl{left:-1px;bottom:-1px;border-right:none;border-top:none;border-bottom-left-radius:12px}
+.cnr.br{right:-1px;bottom:-1px;border-left:none;border-top:none;border-bottom-right-radius:12px}
+.camui{position:absolute;left:0;right:0;top:0;z-index:3}
+.cambar{height:52px;display:flex;align-items:center;gap:2px;padding:0 12px 0 6px;color:#fff}
+.cambar .iconbtn{color:#fff}
+.carname{font-size:14px;font-weight:700;letter-spacing:-.01em;line-height:1.2}
+.carsub{font-size:10.5px;font-weight:500;color:rgba(255,255,255,.68);margin-top:1px;letter-spacing:.01em}
+.ctools{display:flex;align-items:center;gap:7px;flex:none}
+.ctool{width:48px;height:48px;border-radius:99px;background:rgba(10,15,24,.5);border:1px solid rgba(255,255,255,.19);display:flex;align-items:center;justify-content:center;color:#fff;flex:none}
+.ctool .ic{width:19px;height:19px}
+.camhint{position:absolute;left:0;right:0;top:276px;z-index:3;text-align:center;font-size:10.5px;font-weight:500;color:rgba(255,255,255,.84);letter-spacing:.025em;text-shadow:0 1px 3px rgba(0,0,0,.55)}
+.camchip{position:absolute;left:50%;transform:translateX(-50%);bottom:14px;z-index:3;display:flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:99px;background:rgba(8,12,20,.58);border:1px solid rgba(255,255,255,.15);color:#fff;font-size:10px;font-weight:600;letter-spacing:.025em;white-space:nowrap}
+.camchip i{width:6px;height:6px;border-radius:99px;background:#4ADE80;flex:none}
+.panel{position:relative;z-index:4;flex:1;min-height:0;margin-top:-18px;background:#F7F8FA;border-radius:20px 20px 0 0;padding:15px 16px 0;display:flex;flex-direction:column;box-shadow:0 -1px 0 rgba(15,23,42,.05)}
+.lastcard{background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:12px 14px;flex:none}
+.lc-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.lc-id{font-size:11px;font-weight:600;color:#64748B;letter-spacing:.02em}
+.lc-name{font-size:17.5px;font-weight:700;letter-spacing:-.022em;line-height:1.2;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lc-bot{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin-top:4px}
+.lc-qty{display:flex;align-items:baseline;gap:4px;line-height:1}
+.lc-qty b{font-size:34px;font-weight:800;letter-spacing:-.035em}
+.lc-qty span{font-size:15px;font-weight:600;color:#64748B;letter-spacing:.01em}
+.lc-add{display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:6px;background:#ECF3FE;color:#1D4ED8;font-size:10.5px;font-weight:700;letter-spacing:.01em;margin-bottom:3px;white-space:nowrap}
+.lc-add em{font-style:normal;font-weight:600;color:#3B66C4;margin-left:4px}
+.prog{margin-top:15px;flex:none}
+.prog-top{display:flex;align-items:baseline;justify-content:space-between}
+.prog-lab{font-size:12.5px;font-weight:500;color:#475569}
+.prog-lab b{font-weight:800;color:#0F172A;font-size:13px;letter-spacing:.01em}
+.prog-lab .pas{color:#16A34A;font-weight:800}
+.prog-pct{font-size:10.5px;font-weight:600;color:#64748B}
+.prog .pbar{margin-top:7px;height:8px}
+.tally{display:flex;margin-top:12px;padding-top:11px;border-top:1px solid #E4EAF1}
+.tally .t{flex:1;min-width:0}
+.tally .t b{display:block;font-size:20px;font-weight:800;letter-spacing:-.02em;line-height:1.05;color:#0F172A}
+.tally .t span{display:block;margin-top:3px;font-size:10px;font-weight:800;letter-spacing:.07em;color:#64748B;white-space:nowrap}
+.tally .t.pas b{color:#16A34A}.tally .t.kurang b{color:#D97706}.tally .t.lebih b{color:#DC2626}.tally .t.belum b{color:#64748B}
+.acts{display:flex;gap:10px;margin-top:16px;flex:none}
+.acts .btn{height:54px}
+.btn-undo{flex:0 0 106px;background:#fff;border:1px solid #C7D1DD;color:#0F172A;gap:7px;font-size:14.5px;padding:0 8px}
+.btn-qty{flex:1;font-size:15px;padding:0 8px}
+.acts2{display:flex;gap:6px;margin-top:10px;flex:none}
+.gbtn{flex:1;height:48px;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:7px;font-size:13px;font-weight:600;color:#334155;letter-spacing:-.005em}
+.gbtn .ic{width:17px;height:17px;color:#64748B}
+.gbtn .cnt{margin-left:1px;font-size:10px;font-weight:700;color:#64748B;background:#E6ECF3;border-radius:5px;padding:1px 5px}
+.scanNav{margin-top:0}
+.scanfoot{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:5px;padding:10px 0 2px;font-size:10px;font-weight:500;color:#64748B;letter-spacing:.01em;flex:none}
+.scanfoot .ic{width:12px;height:12px;color:#16A34A;stroke-width:2.6}
+
+/* ================= bottom sheets (04, 06) ================= */
+.veil{position:absolute;inset:0;z-index:20}
+.veil .scrim{position:absolute;inset:0;background:rgba(6,10,17,.58)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -10px 30px rgba(6,10,17,.26);display:flex;flex-direction:column;overflow:hidden}
+.grab{width:38px;height:4px;border-radius:99px;background:#CBD5E1;margin:9px auto 0;flex:none}
+.sh-head{display:flex;align-items:flex-start;padding:5px 8px 0 18px;flex:none}
+.sh-head h3{margin:5px 0 0;font-size:18px;font-weight:800;letter-spacing:-.028em;line-height:1.15}
+.sh-head p{margin:3px 0 0;font-size:10.5px;color:#64748B;letter-spacing:.005em}
+.sh-head .iconbtn{margin-left:auto;margin-top:-2px}
+.prodbox{margin:10px 16px 0;background:#F7F8FA;border:1px solid #E9EEF4;border-radius:10px;padding:9px 12px;flex:none}
+.prodbox b{display:block;font-size:13px;font-weight:700;letter-spacing:-.012em;line-height:1.25}
+.prodbox span{display:block;margin-top:3px;font-size:10.5px;color:#64748B;letter-spacing:.01em}
+.tabs{display:flex;gap:22px;margin:11px 16px 0;border-bottom:1px solid #E9EEF4;flex:none}
+.tab{position:relative;padding:8px 0 10px;font-size:12px;font-weight:600;color:#64748B;letter-spacing:-.005em;white-space:nowrap}
+.tab.on{color:#1D4ED8;font-weight:700}
+.tab.on:after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:2.5px;background:#1D4ED8;border-radius:2px 2px 0 0}
+.sh-body{padding:13px 16px 0;display:flex;flex-direction:column;flex:none}
+.steppers{display:flex;align-items:flex-end;gap:8px}
+.sfield{flex:1;min-width:0}
+.sfield label{display:block;font-size:10px;font-weight:800;letter-spacing:.075em;color:#64748B;margin-bottom:6px;white-space:nowrap}
+.sfield label em{font-style:normal;color:#8091A5;font-weight:700}
+.stepbox{height:56px;border:1px solid #C9D3DF;border-radius:11px;display:flex;align-items:center;background:#fff}
+.sbtn{width:42px;height:54px;display:flex;align-items:center;justify-content:center;color:#475569;flex:none}
+.sbtn .ic{width:19px;height:19px}
+.sval{flex:1;text-align:center;font-size:24px;font-weight:800;letter-spacing:-.025em;line-height:1}
+.sx{flex:none;width:20px;text-align:center;font-size:16px;font-weight:600;color:#8091A5;padding-bottom:18px}
+.calcbox{margin-top:13px;background:#EDF4FF;border:1px solid #D5E2FB;border-radius:12px;padding:11px 13px 11px}
+.calc-top{font-size:8.5px;font-weight:800;letter-spacing:.085em;color:#3F67BF}
+.calc-line{display:flex;align-items:baseline;gap:7px;margin-top:4px}
+.calc-expr{font-size:17px;font-weight:700;color:#1E3A8A;letter-spacing:-.01em}
+.calc-res{margin-left:auto;font-size:29px;font-weight:800;color:#1D4ED8;letter-spacing:-.035em;line-height:1}
+.calc-res small{font-size:12.5px;font-weight:700;letter-spacing:0;margin-left:3px}
+.calc-fore{margin-top:8px;padding-top:8px;border-top:1px solid rgba(29,78,216,.14);font-size:10.5px;font-weight:600;color:#166534;display:flex;align-items:center;gap:5px;letter-spacing:.005em}
+.calc-fore .ic{width:12px;height:12px;stroke-width:2.6}
+.calc-fore b{font-weight:800}
+.sh-note{font-size:10px;color:#64748B;margin-top:8px;line-height:1.4;letter-spacing:.005em;flex:none}
+.sh-note b{font-weight:700;color:#475569}
+.sh-foot{padding:12px 16px 0;flex:none}
+.sh-foot .btn{width:100%;height:54px}
+.sh-foot .navbar{margin-top:2px}
+
+/* 04 extra */
+.steppers .sfield:first-child{flex:1.05}
+.steppers .sfield:last-child{flex:1}
+
+/* ================= 05 rekap ================= */
+.rekbody{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.filters{display:flex;gap:6px;padding:10px 16px 9px;flex:none;overflow:hidden}
+.fchip{flex:none;height:36px;padding:0 10px;border-radius:9px;border:1px solid #DCE3EB;background:#fff;display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;color:#334155;letter-spacing:-.005em;white-space:nowrap}
+.fchip em{font-style:normal;font-size:10.5px;font-weight:700;color:#8091A5}
+.fchip.on{background:#0F172A;border-color:#0F172A;color:#fff}
+.fchip.on em{color:rgba(255,255,255,.65)}
+.list{flex:1;min-height:0;padding:0 16px;overflow:hidden}
+.lhead{display:flex;justify-content:space-between;padding:2px 4px 6px;font-size:9px;font-weight:800;letter-spacing:.1em;color:#8091A5}
+.rrow{display:flex;align-items:flex-start;background:#fff;border:1px solid #E2E8F0;border-radius:11px;padding:8px 9px 8px 4px}
+.rrow + .rrow{margin-top:7px}
+.rchk{flex:none;width:42px;height:36px;display:flex;align-items:center;justify-content:center;margin-top:-2px}
+.rbox{width:20px;height:20px;border:1.5px solid #C3CDD9;border-radius:5px;background:#fff;display:flex;align-items:center;justify-content:center;color:#fff}
+.rbox.on{background:#1D4ED8;border-color:#1D4ED8}
+.rbox .ic{width:13px;height:13px;stroke-width:3.2}
+.rnum{flex:none;width:26px;padding-top:1px;font-size:11.5px;font-weight:700;color:#475569;letter-spacing:.01em}
+.rmain{flex:1;min-width:0;padding-right:5px}
+.rname{font-size:13.5px;font-weight:600;color:#0F172A;letter-spacing:-.012em;line-height:1.22}
+.rmeta{margin-top:2px;font-size:10.5px;color:#64748B;letter-spacing:.015em}
+.rnote{display:inline-flex;align-items:center;gap:4px;margin-top:5px;height:21px;padding:0 7px 0 6px;border-radius:5px;background:#F3F5F8;color:#526074;font-size:10px;font-weight:600;letter-spacing:.005em}
+.rnote .ic{width:11px;height:11px;color:#7C8A9E}
+.rright{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px;padding-top:1px;width:72px}
+.rqty{font-size:10.5px;color:#64748B;letter-spacing:.01em;white-space:nowrap}
+.rqty b{font-size:12.5px;font-weight:800;color:#0F172A}
+.rrow.unknown .rright{width:90px}
+.duo{display:flex;gap:9px}
+.duo .btn{height:50px;font-size:12.5px;padding:0 8px;letter-spacing:-.01em}
+.duo .btn.outline{flex:1.06}
+.duo .btn.primary{flex:1}
+.duo .btn .ic{width:16px;height:16px}
+
+/* ================= 06 riwayat ================= */
+.rlog{flex:none;padding:2px 16px 0;margin-top:2px}
+.lrow{display:flex;align-items:center;gap:7px;padding:9px 0;border-bottom:1px solid #EEF1F5}
+.ltime{flex:none;width:61px}
+.ltime b{display:block;font-size:11.5px;font-weight:700;letter-spacing:.01em;color:#334155;line-height:1.2}
+.ltime span{display:block;margin-top:2px;font-size:8.5px;font-weight:800;letter-spacing:.06em;color:#8091A5}
+.ltime span.mult{color:#1D4ED8}
+.ltime span.man{color:#64748B}
+.lmain{flex:1;min-width:0}
+.lname{font-size:12.5px;font-weight:600;letter-spacing:-.01em;line-height:1.22;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lname.unk{color:#7E22CE}
+.lmeta{margin-top:2px;font-size:10px;color:#64748B;letter-spacing:.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lmeta .ptag{color:#7E22CE;font-weight:800;font-size:8.5px;letter-spacing:.04em}
+.ldelta{flex:none;text-align:right;font-size:14px;font-weight:800;color:#0F172A;letter-spacing:-.015em;white-space:nowrap;line-height:1.15}
+.ldelta em{display:block;font-style:normal;font-size:9.5px;font-weight:600;color:#64748B;margin-top:1px;letter-spacing:.01em}
+.ldel{flex:none;width:40px;height:44px;display:flex;align-items:center;justify-content:center;color:#8091A5}
+.ldel .ic{width:16px;height:16px}
+.rfoot{flex:none;padding:9px 16px 2px;font-size:9.5px;color:#64748B;text-align:center;letter-spacing:.01em}
+.rhistNav{margin-top:0}
+
+/* ================= 07 pengaturan ================= */
+.setbody{flex:1;min-height:0;padding:4px 16px 0;display:flex;flex-direction:column;overflow:hidden}
+.setcard{background:#fff;border:1px solid #E2E8F0;border-radius:12px;overflow:hidden;flex:none}
+.setrow{padding:11px 12px 12px}
+.setrow + .setrow{border-top:1px solid #EEF1F5}
+.setrow .rt{font-size:13px;font-weight:600;letter-spacing:-.01em}
+.setrow .rs{font-size:10px;color:#64748B;line-height:1.45;margin-top:3px;letter-spacing:.005em}
+.setrow.flex{display:flex;align-items:center;gap:10px;padding:12px}
+.setrow.flex .rs{margin-top:2px}
+.toggle{flex:none;margin-left:auto;width:40px;height:24px;border-radius:99px;background:#CBD5E1;position:relative}
+.toggle.on{background:#1D4ED8}
+.toggle i{position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:99px;background:#fff;box-shadow:0 1px 2px rgba(15,23,42,.28)}
+.toggle.on i{left:18px}
+.seg3{display:flex;background:#EDF1F5;border-radius:9px;padding:3px;margin-top:9px;gap:2px}
+.seg3 span{flex:1;height:38px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#64748B;border-radius:7px;letter-spacing:-.01em;white-space:nowrap}
+.seg3 span.on{background:#fff;border:1px solid #E2E8F0;color:#0F172A;font-weight:700}
+.setrow.link{display:flex;align-items:center;gap:8px}
+.setrow.link .ic{width:17px;height:17px;color:#334155}
+.setrow.link.danger .rt{color:#DC2626;font-weight:700}
+.setrow.link .chev{margin-left:auto;color:#8091A5}
+.setrow.link .chev .ic{width:16px;height:16px}
+.setfoot{margin-top:auto;padding:14px 0 12px;text-align:center;font-size:10px;color:#64748B;letter-spacing:.01em;line-height:1.6}
+
+.nw{white-space:nowrap}
+
+/* ================= 08 finish dialog ================= */
+.dialog{position:absolute;left:20px;right:20px;top:50%;transform:translateY(-52%);background:#fff;border-radius:18px;padding:17px 16px 16px;box-shadow:0 24px 60px rgba(6,10,17,.42)}
+.dialog h3{margin:0;font-size:17px;font-weight:800;letter-spacing:-.025em;line-height:1.2}
+.dsub{margin-top:3px;font-size:10.5px;color:#64748B;letter-spacing:.005em}
+.dstats{display:flex;background:#F7F8FA;border:1px solid #E9EEF4;border-radius:11px;padding:10px 4px;margin-top:12px}
+.dstats div{flex:1;text-align:center}
+.dstats b{display:block;font-size:19px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.dstats span{display:block;margin-top:3px;font-size:8.5px;font-weight:800;letter-spacing:.08em;color:#64748B}
+.dstats .g{color:#16A34A}.dstats .a{color:#D97706}.dstats .r{color:#DC2626}
+.dnote{display:flex;gap:6px;margin-top:11px;font-size:10.5px;line-height:1.45;color:#475569;letter-spacing:.005em}
+.dnote .ic{width:13px;height:13px;color:#1D4ED8;margin-top:1px;flex:none}
+.dcheck{display:flex;gap:9px;align-items:flex-start;margin-top:12px;padding-top:12px;border-top:1px solid #E9EEF4}
+.dcheck .rbox{flex:none;margin-top:1px}
+.dcheck b{display:block;font-size:12px;font-weight:700;letter-spacing:-.005em;line-height:1.3}
+.dcheck i{display:block;font-style:normal;font-size:10px;color:#64748B;margin-top:2px;line-height:1.4}
+.dacts{display:flex;gap:8px;margin-top:14px}
+.dacts .btn{flex:1;height:48px;font-size:12.5px;padding:0 6px}
+.dacts .btn .ic{width:15px;height:15px}
+
+/* single-shot capture mode (?shot=NN) */
+.single .phead,.single .pfoot{display:none}
+.single .page{padding:0;max-width:none}
+.single .board{display:block}
+.single .shot{margin:0}
+
+/* edit (rename) pencil on session cards */
+.ses-edit{flex:none;width:26px;height:26px;margin:-4px -6px -4px 0;display:flex;align-items:center;justify-content:center;color:#64748B;border-radius:7px}
+.ses-edit .ic{width:15px;height:15px}
+/* rename sheet */
+.rnbody{padding:13px 16px 0;flex:none}
+.rnbody label{display:block;font-size:9.5px;font-weight:800;letter-spacing:.075em;color:#64748B;margin-bottom:6px}
+.rinput{height:50px;border:1.5px solid #1D4ED8;border-radius:11px;background:#fff;display:flex;align-items:center;padding:0 12px 0 13px;font-size:15px;font-weight:600;letter-spacing:-.012em;color:#0F172A;box-shadow:0 0 0 3px rgba(29,78,216,.10)}
+.rinput .caret{width:1.5px;height:21px;border-radius:1px;background:#1D4ED8;margin-left:2px;flex:none}
+.rhint{display:flex;justify-content:space-between;gap:8px;margin-top:6px;font-size:9.5px;color:#64748B;letter-spacing:.005em}
+.rnote{display:flex;gap:6px;align-items:flex-start;margin-top:12px;font-size:10.5px;line-height:1.45;color:#475569;letter-spacing:.005em}
+.rnote .ic{width:13px;height:13px;color:#1D4ED8;flex:none;margin-top:1px}
+
+/* Rekap entry on scan screen */
+.gbtn-rekap{color:#1D4ED8;font-weight:700;background:#E9F0FE;gap:5px}
+.gbtn-rekap .ic{color:#1D4ED8;width:15px;height:15px;stroke-width:2.2}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="glogo" viewBox="0 0 264.6 45.46"><g transform="translate(0 -251.5)">
+  <path d="m66.13 264c-0.03184-7e-3 -0.722-0.1325-1.514-0.1325-3.985 0-7.246 2.353-9.15 5.621v-3.719s0.1058-1.489-1.476-1.489h-7.081v31.96h7.288c1.532 0 1.567-1.544 1.567-1.544v-11.24c0-1.771 0.1782-3.393 0.6377-4.82 1.381-4.325 4.763-6.011 7.79-6.025 0.4733 0 0.889 0.0249 1.203 0.0586 1.14 0.1815 1.227-0.889 1.227-0.889v-7.697l-0.4923-0.0878"/>
+  <path d="m91.54 267c-2.32-2.226-5.696-3.373-9.843-3.373-7.501 0.01-12.37 3.89-12.43 3.929l-0.3873 0.3124 2.46 4.67s1.116 1.824 3.034 0.5405c1.255-0.8529 3.514-1.905 6.604-1.905 1.608 0 2.948 0.3339 3.841 1.063 0.8537 0.7022 1.416 1.781 1.451 3.57h-0.4045c-2.536 0-7.14 0.1583-11.17 1.59-4.031 1.392-7.647 4.232-7.634 9.443-0.0027 3.241 1.314 5.83 3.363 7.559 2.057 1.734 4.798 2.631 7.668 2.631h0.0051c3.606 0 6.106-1.398 7.671-2.812 0.4088-0.3855 0.7625-0.7702 1.058-1.124v0.0715 0.7281s0 2.418 2.436 2.418h5.823v-19.84c0.0095-4.008-1.214-7.251-3.538-9.468zm-12.32 16.04c1.954-0.6394 4.468-0.7746 6.405-0.7746h0.7117v0.111c0 1.715-0.673 3.616-1.819 5.06-1.149 1.445-2.716 2.413-4.503 2.413-2.861-0.0464-3.991-1.639-4.022-3.38 0-1.768 1.243-2.769 3.227-3.43"/>
+  <path d="m261 267c-2.33-2.226-5.698-3.373-9.847-3.373-7.501 0.01-12.37 3.89-12.43 3.929l-0.3967 0.3124 2.966 5.622s0.5404 0.8133 1.725 0.0834c1.307-0.7892 4.316-2.401 7.419-2.401 1.606 0 2.933 0.3339 3.846 1.063 0.8494 0.7022 1.411 1.781 1.452 3.57h-0.4182c-2.528 0-7.134 0.1583-11.18 1.59-4.029 1.392-7.648 4.232-7.633 9.443 0 3.241 1.322 5.83 3.376 7.559 2.047 1.734 4.794 2.631 7.658 2.631h0.0195c3.592 0 6.103-1.398 7.66-2.812 0.4053-0.3855 0.7565-0.7702 1.046-1.124v0.0715 0.7281s0 2.418 2.455 2.418h5.83v-19.84c0-4.008-1.233-7.251-3.552-9.468zm-12.32 16.04c1.957-0.6394 4.471-0.7746 6.391-0.7746h0.7238v0.111c0.0171 1.715-0.6756 3.616-1.822 5.06-1.146 1.445-2.703 2.413-4.497 2.413-2.862-0.0464-3.998-1.639-4.03-3.38 0-1.768 1.243-2.769 3.235-3.43"/>
+  <path d="m145.8 266.6c-1.862-2.077-4.574-3.035-7.875-3.026-4.587 0.01-8.406 2.556-10.43 5.629-1.513-3.665-4.711-5.658-9.163-5.629-4.149 0.0171-7.45 2.324-9.399 4.893v-2.192s0.0137-1.981-1.881-1.981h-6.682v31.96h8.865v-14.11c0-1.369 0.0628-2.718 0.3408-3.768 0.9467-3.778 3.342-6.596 6.949-6.596 1.658 0.0244 2.38 0.5697 2.885 1.504 0.5155 0.9432 0.6704 2.414 0.6644 4.034v18.93h8.866v-14.11c0-1.438 0.062-2.718 0.3434-3.836 0.8838-3.702 3.27-6.536 6.825-6.528 1.638 0.0244 2.374 0.5379 2.924 1.454 0.5078 0.92 0.6919 2.374 0.6816 4.085v15.49s0.0301 3.44 3.616 3.44h5.257v-20.38c0-4.118-0.9329-7.206-2.789-9.274"/>
+  <path d="m183.5 281.8c0-2e-3 0.179-2.037 0.179-2.993 0-4.178-1.213-7.982-3.625-10.75-2.413-2.764-6.017-4.46-10.6-4.45-4.726-0.01-8.801 1.718-11.68 4.686-2.87 2.96-4.543 7.144-4.543 12.03 0 4.509 1.64 8.68 4.619 11.74 2.966 3.058 7.267 4.953 12.51 4.953 7.904-0.01 12.71-4.513 12.77-4.57l0.3468-0.3107-2.415-4.489s-1.078-1.818-3.335-0.4509c-1.544 0.9243-4.033 2.102-6.828 2.09-4.149-0.022-7.794-2.32-8.531-6.916h21.08zm-14.22-11.07c2.916 0.0344 5.076 1.703 5.424 5.175h-12.02c0.8701-3.306 3.184-5.147 6.598-5.175"/>
+  <path d="m217 252.3h-7.44v14.12 0.1161c-1.302-1.25-3.865-2.914-8.319-2.905-4.211-0.01-7.89 1.659-10.46 4.589-2.576 2.948-4.065 7.118-4.065 12.12 5e-3 4.858 1.363 9.029 3.847 11.99 2.463 2.976 6.054 4.7 10.37 4.7h0.0164c4.77-0.01 7.606-2.295 9.036-3.931v0.475s-0.0973 2.738 2.721 2.738h5.726v-42.43c0-1.568-1.432-1.584-1.432-1.584zm-7.198 27.97c-0.0576 6.578-3.455 9.051-7.112 9.098-4.12-0.0195-7.01-3.386-7.039-9.029 0.0292-5.874 3.243-8.899 7.101-8.921 2.371 5e-3 4.065 1.051 5.257 2.693 1.182 1.632 1.793 3.884 1.793 6.158"/>
+  <path d="m229.7 264.3h-5.665v30.27c0 1.659 1.52 1.69 1.52 1.69h7.341v-28.61c0-3.167-3.195-3.35-3.195-3.35"/>
+  <path d="m232.8 259.1c0 0.6661-0.5439 1.213-1.207 1.213h-6.405c-0.6652 0-1.195-0.5473-1.195-1.213v-5.615c0-0.6687 0.5302-1.204 1.195-1.204h6.405c0.6627 0 1.207 0.5353 1.207 1.204v5.615"/>
+  <path d="m40.66 270.2c-0.1463 0-0.3021 0-0.4484-0.0171h-16.29c-0.02927 0.0122-0.04562 0.0171-0.08089 0.0171-0.6024 0-1.111 0.4639-1.167 1.058v4.619c0.0044 1.62 1.151 2.96 2.678 3.265h7.136v4.118c-2.398 2.861-5.911 4.679-9.81 4.679-7.216 0-13.06-6.173-13.06-13.78 0-7.608 5.844-13.78 13.06-13.78 2.774 0 5.348 0.9105 7.466 2.465 1.207 0.8486 2.855 0.784 4.012-0.16l3.694-3.713s0-2e-3 0.0085-2e-3c0.4518-0.4484 0.4518-1.182 0.02754-1.637-4.025-3.636-9.361-5.846-15.21-5.846-12.53-4.4e-4 -22.67 10.15-22.67 22.67 0 12.53 10.14 22.68 22.67 22.68 7.96 0 14.94-4.087 19-10.28 0.1024-0.1815 0.167-0.3821 0.167-0.6024v-14.58c0-0.6498-0.5319-1.17-1.178-1.17"/>
+ </g></symbol></defs></svg>
+<div class="page">
+  <div class="phead">
+    <div>
+      <div class="plock">
+        <svg class="plogo" viewBox="0 0 264.6 45.46" fill="currentColor"><use href="#glogo"/></svg>
+        <span class="psep"></span>
+        <h1>SOA Scanner <em>· Prototype</em></h1>
+      </div>
+      <p>Alur operator: Beranda → Import EDP → Scan → Rekap &amp; ceklis → Selesai. Sembilan layar, 360 × 800 dp, offline-first.</p>
+    </div>
+    <div class="pspec"><b>Kotlin · Jetpack Compose · Material 3</b><br>CameraX + ML Kit (bundled) · Room<br>Tanpa login · data lokal</div>
+  </div>
+  <div class="board">
+<section class="shot" data-shot="01">
+  <div class="shot-head"><span class="shot-idx">01</span><span class="shot-title">Beranda — Daftar Transfer Order</span><span class="shot-tag">Start</span></div>
+  <div class="device">
+<div class="screen">
+  <div class="chrome">
+    <div class="statusbar"><span class="sbclock">08:47</span>
+<div class="sbic">
+<svg viewBox="0 0 15 11"><rect x="0" y="7.4" width="2.6" height="3.6" rx=".7" fill="currentColor"/><rect x="4" y="5.2" width="2.6" height="5.8" rx=".7" fill="currentColor"/><rect x="8" y="2.8" width="2.6" height="8.2" rx=".7" fill="currentColor"/><rect x="12" y="0" width="2.6" height="11" rx=".7" fill="currentColor"/></svg>
+<svg viewBox="0 0 16 11"><path d="M1.2 3.6C3.1 1.9 5.4 1 8 1s4.9.9 6.8 2.6" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"/><path d="M3.5 6.1C4.7 5 6.2 4.4 8 4.4s3.3.6 4.5 1.7" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"/><circle cx="8" cy="9" r="1.3" fill="currentColor"/></svg>
+<svg viewBox="0 0 23 11"><rect x=".6" y=".6" width="18.8" height="9.8" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.1" opacity=".45"/><rect x="2.1" y="2.1" width="13.6" height="6.8" rx="1.2" fill="currentColor"/><path d="M21 3.6c1.2.5 1.2 3.3 0 3.8V3.6z" fill="currentColor" opacity=".45"/></svg>
+</div></div>
+    <div class="bar homebar">
+      <svg class="hlogo" viewBox="0 0 264.6 45.46" fill="currentColor"><use href="#glogo"/></svg>
+      <span class="vsep"></span>
+      <span class="hname">SOA Scanner</span>
+      <div class="iconbtn"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M17.5 7H20M4 12h3.5M11.5 12H20M4 17h9M17.5 17H20"/><circle cx="15" cy="7" r="2.1"/><circle cx="9" cy="12" r="2.1"/><circle cx="15" cy="17" r="2.1"/></svg></div>
+    </div>
+  </div>
+  <div class="homebody">
+    <div class="krow"><span class="klabel">TRANSFER ORDER</span><span class="kcount">5 order · 2 aktif</span></div>
+    <div class="slabel"><i class="dot"></i>AKTIF <b>· 2</b></div>
+    <div class="ses">
+      <div class="ses-top"><span class="ses-name">Transfer Order 0247</span><span class="pill aktif">AKTIF</span><span class="ses-edit"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.1-4.1L16.3 4.7a2.05 2.05 0 0 1 2.9 2.9L8 18.8 4 20z"/><path d="M14.6 6.4l3 3"/></svg></span></div>
+      <div class="ses-meta">TO_0247_EDP.xlsx · <b>24 Des 2026, 08:12</b></div>
+      <div class="ses-prog"><span class="lab"><b>12</b> / 95 <span class="pas">PAS</span></span><span class="pct">13%</span></div>
+      <div class="pbar"><i style="width:12.6%"></i></div>
+      <div class="ses-stats"><span><i class="sdot dot-amber"></i><b>8</b> kurang</span><span><i class="sdot dot-red"></i><b>3</b> lebih</span><span><i class="sdot dot-slate"></i><b>72</b> belum</span></div>
+    </div>
+    <div class="ses">
+      <div class="ses-top"><span class="ses-name">Transfer Order 0248</span><span class="pill aktif">AKTIF</span><span class="ses-edit"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.1-4.1L16.3 4.7a2.05 2.05 0 0 1 2.9 2.9L8 18.8 4 20z"/><path d="M14.6 6.4l3 3"/></svg></span></div>
+      <div class="ses-meta">TO_0248_EDP.xlsx · <b>25 Des 2026, 07:55</b></div>
+      <div class="ses-prog"><span class="lab"><b>0</b> / 38 <span class="pas">PAS</span></span><span class="pct">0%</span></div>
+      <div class="pbar"><i style="width:0%"></i></div>
+      <div class="ses-stats"><span><i class="sdot dot-slate"></i><b>38</b> belum</span><span>Belum ada scan</span></div>
+    </div>
+    <div class="slabel done"><i class="dot"></i>SELESAI <b>· 3</b></div>
+    <div class="ses done">
+      <div class="ses-top"><span class="ses-name">Transfer Order 0244</span><span class="pill selesai">SELESAI</span><span class="ses-edit"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.1-4.1L16.3 4.7a2.05 2.05 0 0 1 2.9 2.9L8 18.8 4 20z"/><path d="M14.6 6.4l3 3"/></svg></span></div>
+      <div class="ses-meta">TO_0244_EDP.xlsx · 22 Des 2026 · <span class="pas-inline">95/95 PAS</span></div>
+    </div>
+    <div class="ses done">
+      <div class="ses-top"><span class="ses-name">Transfer Order 0241</span><span class="pill selesai">SELESAI</span><span class="ses-edit"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.1-4.1L16.3 4.7a2.05 2.05 0 0 1 2.9 2.9L8 18.8 4 20z"/><path d="M14.6 6.4l3 3"/></svg></span></div>
+      <div class="ses-meta">TO_0241_EDP.xlsx · 19 Des 2026 · <span class="pas-inline">62/62 PAS</span></div>
+    </div>
+    <div class="ses done">
+      <div class="ses-top"><span class="ses-name">Transfer Order 0239</span><span class="pill selesai">SELESAI</span><span class="ses-edit"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.1-4.1L16.3 4.7a2.05 2.05 0 0 1 2.9 2.9L8 18.8 4 20z"/><path d="M14.6 6.4l3 3"/></svg></span></div>
+      <div class="ses-meta">TO_0239_EDP.xlsx · 17 Des 2026 · <span class="pas-inline">48/48 PAS</span></div>
+    </div>
+    <div class="foothint">Data tersimpan di perangkat · berjalan offline</div>
+  </div>
+  <div class="dock">
+    <div class="btn"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Import File EDP</div>
+    <div class="navbar"><span></span></div>
+  </div>
+</div></div>
+</section>
+<section class="shot" data-shot="02">
+  <div class="shot-head"><span class="shot-idx">02</span><span class="shot-title">Import File EDP — Pemetaan &amp; Pratinjau</span><span class="shot-tag">Import</span></div>
+  <div class="device">
+<div class="screen">
+  <div class="chrome">
+    <div class="statusbar"><span class="sbclock">08:47</span>
+<div class="sbic">
+<svg viewBox="0 0 15 11"><rect x="0" y="7.4" width="2.6" height="3.6" rx=".7" fill="currentColor"/><rect x="4" y="5.2" width="2.6" height="5.8" rx=".7" fill="currentColor"/><rect x="8" y="2.8" width="2.6" height="8.2" rx=".7" fill="currentColor"/><rect x="12" y="0" width="2.6" height="11" rx=".7" fill="currentColor"/></svg>
+<svg viewBox="0 0 16 11"><path d="M1.2 3.6C3.1 1.9 5.4 1 8 1s4.9.9 6.8 2.6" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"/><path d="M3.5 6.1C4.7 5 6.2 4.4 8 4.4s3.3.6 4.5 1.7" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"/><circle cx="8" cy="9" r="1.3" fill="currentColor"/></svg>
+<svg viewBox="0 0 23 11"><rect x=".6" y=".6" width="18.8" height="9.8" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.1" opacity=".45"/><rect x="2.1" y="2.1" width="13.6" height="6.8" rx="1.2" fill="currentColor"/><path d="M21 3.6c1.2.5 1.2 3.3 0 3.8V3.6z" fill="currentColor" opacity=".45"/></svg>
+</div></div>
+    <div class="bar">
+      <div class="iconbtn"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg></div>
+      <div class="ttlblock"><div class="ttl">Import File EDP</div></div>
+    </div>
+  </div>
+  <div class="impbody">
+    <div class="filecard">
+      <div class="ficon"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7.2A2.2 2.2 0 0 0 5 5.2v13.6A2.2 2.2 0 0 0 7.2 21h9.6a2.2 2.2 0 0 0 2.2-2.2V8l-5-5z"/><path d="M14 3v5h5"/></svg><b>XLSX</b></div>
+      <div class="fmeta"><div class="fname">TO_0247_EDP.xlsx</div><div class="fsub">Excel · 18 KB · 95 baris data</div></div>
+      <div class="fchange">Ganti</div>
+    </div>
+    <div class="sec"><h4>PEMETAAN KOLOM</h4><span>Terdeteksi otomatis dari header</span></div>
+    <div class="panelcard"><div class="maprow"><span class="maplab">NO</span><div class="mapctl"><span class="colchip">A</span><span class="mapval">NO</span><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></div></div><div class="maprow"><span class="maplab">ID</span><div class="mapctl"><span class="colchip">B</span><span class="mapval">KODE BARANG</span><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></div></div><div class="maprow"><span class="maplab">NAMA PRODUK</span><div class="mapctl"><span class="colchip">C</span><span class="mapval">NAMA PRODUK</span><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></div></div><div class="maprow"><span class="maplab">QTY</span><div class="mapctl"><span class="colchip">D</span><span class="mapval">QTY</span><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></div></div></div>
+    <div class="sec"><h4>PRATINJAU</h4><span>5 dari 95 baris</span></div>
+    <div class="tbl">
+      <div class="trow th"><span class="tc c-no">#</span><span class="tc c-id">ID</span><span class="tc c-nama">NAMA PRODUK</span><span class="tc c-qty">QTY</span></div>
+      <div class="trow"><span class="tc c-no">1</span><span class="tc c-id">0012345</span><span class="tc c-nama">PAPER ONE FC 75 GR A4</span><span class="tc c-qty">20</span></div><div class="trow"><span class="tc c-no">2</span><span class="tc c-id">0012388</span><span class="tc c-nama">PAPER ONE FC 80 GR A4</span><span class="tc c-qty">10</span></div><div class="trow"><span class="tc c-no">3</span><span class="tc c-id">0045210</span><span class="tc c-nama">BUKU TULIS SIDU 38 LBR</span><span class="tc c-qty">24</span></div><div class="trow"><span class="tc c-no">4</span><span class="tc c-id">0045211</span><span class="tc c-nama">BUKU TULIS SIDU 58 LBR</span><span class="tc c-qty">24</span></div><div class="trow"><span class="tc c-no">5</span><span class="tc c-id">0078402</span><span class="tc c-nama">PULPEN STANDARD AE7</span><span class="tc c-qty">12</span></div>
+    </div>
+    <div class="imeta">
+      <div class="imrow"><svg class="ic ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.6l5 5L19.5 7"/></svg><span><b>95 item siap diimpor.</b> 2 baris kosong &amp; footer dilewati.</span></div>
+      <div class="imrow"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".6" fill="currentColor"/></svg><span><b>ID dibaca sebagai teks.</b> Nol di depan tetap utuh — 0012345 tidak berubah jadi 12345.</span></div>
+    </div>
+  </div>
+  <div class="dock">
+    <div class="btn"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5V6.3A2.3 2.3 0 0 1 6.3 4h2.2"/><path d="M15.5 4h2.2A2.3 2.3 0 0 1 20 6.3v2.2"/><path d="M20 15.5v2.2a2.3 2.3 0 0 1-2.3 2.3h-2.2"/><path d="M8.5 20H6.3A2.3 2.3 0 0 1 4 17.7v-2.2"/><path d="M4.8 12h14.4"/></svg>Simpan &amp; Mulai Scan</div>
+    <div class="navbar"><span></span></div>
+  </div>
+</div></div>
+</section>
+<section class="shot" data-shot="03">
+  <div class="shot-head"><span class="shot-idx">03</span><span class="shot-title">Layar Scan — Quick +1</span><span class="shot-tag">Scan</span></div>
+  <div class="device">
+<div class="screen">
+  <div class="scam">
+    <svg class="camscene" viewBox="0 0 360 372" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<filter id="bla" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="7"/></filter>
+<filter id="bl2a" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="2.6"/></filter>
+</defs>
+<rect width="360" height="372" fill="#1E2530"/>
+<g filter="url(#bla)">
+<rect x="-30" y="16" width="144" height="88" rx="4" fill="#2A3341"/>
+<rect x="240" y="-10" width="160" height="92" rx="4" fill="#2B3442"/>
+<rect x="120" y="-34" width="120" height="70" rx="4" fill="#252E3B"/>
+<rect x="-30" y="106" width="86" height="58" rx="4" fill="#28313E"/>
+</g>
+<g filter="url(#bl2a)">
+<polygon points="0,82 48,73 62,128 0,139" fill="#6B5B46"/>
+<polygon points="0,139 62,128 60,170 0,180" fill="#584A38"/>
+</g>
+<rect x="0" y="254" width="360" height="118" fill="#38322B"/>
+<rect x="0" y="254" width="360" height="3" fill="#4B4237"/>
+<ellipse cx="192" cy="266" rx="158" ry="12" fill="#0A0E14" opacity=".62" filter="url(#bla)"/>
+<polygon points="116,62 268,70 322,156 58,148" fill="#C7A87E"/>
+<polygon points="58,148 322,156 318,260 60,254" fill="#AF8D64"/>
+<polygon points="58,148 128,150 129,255 60,254" fill="#A07F58" opacity=".5"/>
+<polygon points="180,65 204,66 207,153 173,151" fill="#E0C8A3" opacity=".42"/>
+<line x1="58" y1="148" x2="322" y2="156" stroke="#E6D0B2" stroke-width="1" opacity=".45"/>
+<line x1="116" y1="62" x2="268" y2="70" stroke="#E6D0B2" stroke-width="1" opacity=".35"/>
+<g transform="rotate(1.5 180 205)">
+<rect x="113" y="170" width="134" height="72" rx="2" fill="#F2EFE6"/>
+<rect x="113" y="170" width="134" height="1.4" fill="#DAD3C4"/>
+<text x="119" y="181.5" font-family="Inter, sans-serif" font-size="6.2" font-weight="700" letter-spacing=".2" fill="#1F2937">PAPER ONE FC 75 GR A4</text>
+<text x="241" y="181.5" text-anchor="end" font-family="Inter, sans-serif" font-size="4.6" font-weight="600" fill="#4B5563">20 PCS</text>
+<rect x="120.00" y="186" width="2.67" height="33" fill="#101418"/><rect x="124.00" y="186" width="1.33" height="33" fill="#101418"/><rect x="128.00" y="186" width="1.33" height="33" fill="#101418"/><rect x="133.33" y="186" width="1.33" height="33" fill="#101418"/><rect x="136.00" y="186" width="2.67" height="33" fill="#101418"/><rect x="140.00" y="186" width="1.33" height="33" fill="#101418"/><rect x="145.33" y="186" width="1.33" height="33" fill="#101418"/><rect x="149.33" y="186" width="1.33" height="33" fill="#101418"/><rect x="152.00" y="186" width="2.67" height="33" fill="#101418"/><rect x="157.33" y="186" width="1.33" height="33" fill="#101418"/><rect x="162.67" y="186" width="1.33" height="33" fill="#101418"/><rect x="165.33" y="186" width="1.33" height="33" fill="#101418"/><rect x="169.33" y="186" width="2.67" height="33" fill="#101418"/><rect x="173.33" y="186" width="4.00" height="33" fill="#101418"/><rect x="178.67" y="186" width="1.33" height="33" fill="#101418"/><rect x="182.67" y="186" width="1.33" height="33" fill="#101418"/><rect x="188.00" y="186" width="1.33" height="33" fill="#101418"/><rect x="190.67" y="186" width="2.67" height="33" fill="#101418"/><rect x="196.00" y="186" width="1.33" height="33" fill="#101418"/><rect x="198.67" y="186" width="2.67" height="33" fill="#101418"/><rect x="202.67" y="186" width="4.00" height="33" fill="#101418"/><rect x="208.00" y="186" width="2.67" height="33" fill="#101418"/><rect x="212.00" y="186" width="1.33" height="33" fill="#101418"/><rect x="216.00" y="186" width="1.33" height="33" fill="#101418"/><rect x="218.67" y="186" width="4.00" height="33" fill="#101418"/><rect x="225.33" y="186" width="1.33" height="33" fill="#101418"/><rect x="229.33" y="186" width="1.33" height="33" fill="#101418"/><rect x="232.00" y="186" width="2.67" height="33" fill="#101418"/><rect x="236.00" y="186" width="2.67" height="33" fill="#101418"/>
+<text x="180" y="235" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.4" font-weight="700" letter-spacing="1.4" fill="#111827">0012345</text>
+</g>
+</svg>
+    <div class="camvig"></div>
+    <div class="scanwin"><i class="cnr tl"></i><i class="cnr tr"></i><i class="cnr bl"></i><i class="cnr br"></i></div>
+    <div class="camui">
+      <div class="statusbar ondark"><span class="sbclock">08:47</span>
+<div class="sbic">
+<svg viewBox="0 0 15 11"><rect x="0" y="7.4" width="2.6" height="3.6" rx=".7" fill="currentColor"/><rect x="4" y="5.2" width="2.6" height="5.8" rx=".7" fill="currentColor"/><rect x="8" y="2.8" width="2.6" height="8.2" rx=".7" fill="currentColor"/><rect x="12" y="0" width="2.6" height="11" rx=".7" fill="currentColor"/></svg>
+<svg viewBox="0 0 16 11"><path d="M1.2 3.6C3.1 1.9 5.4 1 8 1s4.9.9 6.8 2.6" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"/><path d="M3.5 6.1C4.7 5 6.2 4.4 8 4.4s3.3.6 4.5 1.7" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"/><circle cx="8" cy="9" r="1.3" fill="currentColor"/></svg>
+<svg viewBox="0 0 23 11"><rect x=".6" y=".6" width="18.8" height="9.8" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.1" opacity=".45"/><rect x="2.1" y="2.1" width="13.6" height="6.8" rx="1.2" fill="currentColor"/><path d="M21 3.6c1.2.5 1.2 3.3 0 3.8V3.6z" fill="currentColor" opacity=".45"/></svg>
+</div></div>
+      <div class="cambar">
+        <div class="iconbtn"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg></div>
+        <div><div class="carname">Transfer Order 0247</div><div class="carsub">Scan barang</div></div>
+        <div class="grow"></div>
+        <div class="ctools">
+          <div class="ctool"><svg class="ic " viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M13.2 2.6L5.1 13.4h5.6l-1 8 8.2-11h-5.7l1-7.8z"/></svg></div>
+          <div class="ctool"><svg class="ic " viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="7" y="5" width="3.4" height="14" rx="1"/><rect x="13.6" y="5" width="3.4" height="14" rx="1"/></svg></div>
+        </div>
+      </div>
+    </div>
+    <div class="camhint">Arahkan barcode ke dalam kotak</div>
+    <div class="camchip"><i></i>Kamera aktif · Quick +1</div>
+  </div>
+  <div class="panel">
+    <div class="lastcard">
+      <div class="lc-top"><span class="lc-id">#1 · 0012345</span><span class="badge b-pas"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.6l5 5L19.5 7"/></svg>PAS</span></div>
+      <div class="lc-name">PAPER ONE FC 75 GR A4</div>
+      <div class="lc-bot">
+        <div class="lc-qty"><b>20</b><span>/ 20</span></div>
+        <div class="lc-add">Baru +20<em>4×5</em></div>
+      </div>
+    </div>
+    <div class="prog">
+      <div class="prog-top"><span class="prog-lab"><b>12</b> / 95 <span class="pas">Item PAS</span></span><span class="prog-pct">13%</span></div>
+      <div class="pbar"><i style="width:12.6%"></i></div>
+      <div class="tally">
+        <div class="t pas"><b>12</b><span>PAS</span></div>
+        <div class="t kurang"><b>8</b><span>KURANG</span></div>
+        <div class="t lebih"><b>3</b><span>LEBIH</span></div>
+        <div class="t belum"><b>72</b><span>BELUM</span></div>
+      </div>
+    </div>
+    <div class="acts">
+      <div class="btn btn-undo"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4.5 9.5 9 5"/><path d="M4.5 9.5H14a5.5 5.5 0 0 1 0 11h-3.5"/></svg>Undo</div>
+      <div class="btn btn-qty"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Input Qty / Dus</div>
+    </div>
+    <div class="acts2">
+      <div class="gbtn"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 12a8.8 8.8 0 1 0 2.9-6.5"/><path d="M3 4.5v4.8h4.8"/><path d="M12 7.6V12l3 1.9"/></svg>Riwayat <span class="cnt">24</span></div>
+      <div class="gbtn"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.6"/><path d="M20.2 20.2l-4.4-4.4"/></svg>Cari Manual</div>
+      <div class="gbtn gbtn-rekap">Rekap <svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12h15"/><path d="M13.5 6l6 6-6 6"/></svg></div>
+    </div>
+    <div class="scanfoot"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.6l5 5L19.5 7"/></svg>Tersimpan otomatis di perangkat · 08:47:12</div>
+    <div class="navbar scanNav"><span></span></div>
+  </div>
+</div></div>
+</section>
+<section class="shot" data-shot="04">
+  <div class="shot-head"><span class="shot-idx">04</span><span class="shot-title">Input Qty — Mode Dus / Kali</span><span class="shot-tag">Qty</span></div>
+  <div class="device">
+<div class="screen">
+  <div class="scam">
+    <svg class="camscene" viewBox="0 0 360 372" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<filter id="blb" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="7"/></filter>
+<filter id="bl2b" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="2.6"/></filter>
+</defs>
+<rect width="360" height="372" fill="#1E2530"/>
+<g filter="url(#blb)">
+<rect x="-30" y="16" width="144" height="88" rx="4" fill="#2A3341"/>
+<rect x="240" y="-10" width="160" height="92" rx="4" fill="#2B3442"/>
+<rect x="120" y="-34" width="120" height="70" rx="4" fill="#252E3B"/>
+<rect x="-30" y="106" width="86" height="58" rx="4" fill="#28313E"/>
+</g>
+<g filter="url(#bl2b)">
+<polygon points="0,82 48,73 62,128 0,139" fill="#6B5B46"/>
+<polygon points="0,139 62,128 60,170 0,180" fill="#584A38"/>
+</g>
+<rect x="0" y="254" width="360" height="118" fill="#38322B"/>
+<rect x="0" y="254" width="360" height="3" fill="#4B4237"/>
+<ellipse cx="192" cy="266" rx="158" ry="12" fill="#0A0E14" opacity=".62" filter="url(#blb)"/>
+<polygon points="116,62 268,70 322,156 58,148" fill="#C7A87E"/>
+<polygon points="58,148 322,156 318,260 60,254" fill="#AF8D64"/>
+<polygon points="58,148 128,150 129,255 60,254" fill="#A07F58" opacity=".5"/>
+<polygon points="180,65 204,66 207,153 173,151" fill="#E0C8A3" opacity=".42"/>
+<line x1="58" y1="148" x2="322" y2="156" stroke="#E6D0B2" stroke-width="1" opacity=".45"/>
+<line x1="116" y1="62" x2="268" y2="70" stroke="#E6D0B2" stroke-width="1" opacity=".35"/>
+<g transform="rotate(1.5 180 205)">
+<rect x="113" y="170" width="134" height="72" rx="2" fill="#F2EFE6"/>
+<rect x="113" y="170" width="134" height="1.4" fill="#DAD3C4"/>
+<text x="119" y="181.5" font-family="Inter, sans-serif" font-size="6.2" font-weight="700" letter-spacing=".2" fill="#1F2937">PAPER ONE FC 75 GR A4</text>
+<text x="241" y="181.5" text-anchor="end" font-family="Inter, sans-serif" font-size="4.6" font-weight="600" fill="#4B5563">20 PCS</text>
+<rect x="120.00" y="186" width="2.67" height="33" fill="#101418"/><rect x="124.00" y="186" width="1.33" height="33" fill="#101418"/><rect x="128.00" y="186" width="1.33" height="33" fill="#101418"/><rect x="133.33" y="186" width="1.33" height="33" fill="#101418"/><rect x="136.00" y="186" width="2.67" height="33" fill="#101418"/><rect x="140.00" y="186" width="1.33" height="33" fill="#101418"/><rect x="145.33" y="186" width="1.33" height="33" fill="#101418"/><rect x="149.33" y="186" width="1.33" height="33" fill="#101418"/><rect x="152.00" y="186" width="2.67" height="33" fill="#101418"/><rect x="157.33" y="186" width="1.33" height="33" fill="#101418"/><rect x="162.67" y="186" width="1.33" height="33" fill="#101418"/><rect x="165.33" y="186" width="1.33" height="33" fill="#101418"/><rect x="169.33" y="186" width="2.67" height="33" fill="#101418"/><rect x="173.33" y="186" width="4.00" height="33" fill="#101418"/><rect x="178.67" y="186" width="1.33" height="33" fill="#101418"/><rect x="182.67" y="186" width="1.33" height="33" fill="#101418"/><rect x="188.00" y="186" width="1.33" height="33" fill="#101418"/><rect x="190.67" y="186" width="2.67" height="33" fill="#101418"/><rect x="196.00" y="186" width="1.33" height="33" fill="#101418"/><rect x="198.67" y="186" width="2.67" height="33" fill="#101418"/><rect x="202.67" y="186" width="4.00" height="33" fill="#101418"/><rect x="208.00" y="186" width="2.67" height="33" fill="#101418"/><rect x="212.00" y="186" width="1.33" height="33" fill="#101418"/><rect x="216.00" y="186" width="1.33" height="33" fill="#101418"/><rect x="218.67" y="186" width="4.00" height="33" fill="#101418"/><rect x="225.33" y="186" width="1.33" height="33" fill="#101418"/><rect x="229.33" y="186" width="1.33" height="33" fill="#101418"/><rect x="232.00" y="186" width="2.67" height="33" fill="#101418"/><rect x="236.00" y="186" width="2.67" height="33" fill="#101418"/>
+<text x="180" y="235" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.4" font-weight="700" letter-spacing="1.4" fill="#111827">0012345</text>
+</g>
+</svg>
+    <div class="camvig"></div>
+    <div class="scanwin"><i class="cnr tl"></i><i class="cnr tr"></i><i class="cnr bl"></i><i class="cnr br"></i></div>
+    <div class="camui">
+      <div class="statusbar ondark"><span class="sbclock">08:47</span>
+<div class="sbic">
+<svg viewBox="0 0 15 11"><rect x="0" y="7.4" width="2.6" height="3.6" rx=".7" fill="currentColor"/><rect x="4" y="5.2" width="2.6" height="5.8" rx=".7" fill="currentColor"/><rect x="8" y="2.8" width="2.6" height="8.2" rx=".7" fill="currentColor"/><rect x="12" y="0" width="2.6" height="11" rx=".7" fill="currentColor"/></svg>
+<svg viewBox="0 0 16 11"><path d="M1.2 3.6C3.1 1.9 5.4 1 8 1s4.9.9 6.8 2.6" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"/><path d="M3.5 6.1C4.7 5 6.2 4.4 8 4.4s3.3.6 4.5 1.7" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"/><circle cx="8" cy="9" r="1.3" fill="currentColor"/></svg>
+<svg viewBox="0 0 23 11"><rect x=".6" y=".6" width="18.8" height="9.8" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.1" opacity=".45"/><rect x="2.1" y="2.1" width="13.6" height="6.8" rx="1.2" fill="currentColor"/><path d="M21 3.6c1.2.5 1.2 3.3 0 3.8V3.6z" fill="currentColor" opacity=".45"/></svg>
+</div></div>
+      <div class="cambar">
+        <div class="iconbtn"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg></div>
+        <div><div class="carname">Transfer Order 0247</div><div class="carsub">Scan barang</div></div>
+        <div class="grow"></div>
+        <div class="ctools">
+          <div class="ctool"><svg class="ic " viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M13.2 2.6L5.1 13.4h5.6l-1 8 8.2-11h-5.7l1-7.8z"/></svg></div>
+          <div class="ctool"><svg class="ic " viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="7" y="5" width="3.4" height="14" rx="1"/><rect x="13.6" y="5" width="3.4" height="14" rx="1"/></svg></div>
+        </div>
+      </div>
+    </div>
+    <div class="camhint">Arahkan barcode ke dalam kotak</div>
+    <div class="camchip"><i></i>Kamera aktif · Quick +1</div>
+  </div>
+  <div class="panel">
+    <div class="lastcard">
+      <div class="lc-top"><span class="lc-id">#1 · 0012345</span><span class="badge b-pas"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.6l5 5L19.5 7"/></svg>PAS</span></div>
+      <div class="lc-name">PAPER ONE FC 75 GR A4</div>
+      <div class="lc-bot">
+        <div class="lc-qty"><b>20</b><span>/ 20</span></div>
+        <div class="lc-add">Baru +20<em>4×5</em></div>
+      </div>
+    </div>
+    <div class="prog">
+      <div class="prog-top"><span class="prog-lab"><b>12</b> / 95 <span class="pas">Item PAS</span></span><span class="prog-pct">13%</span></div>
+      <div class="pbar"><i style="width:12.6%"></i></div>
+      <div class="tally">
+        <div class="t pas"><b>12</b><span>PAS</span></div>
+        <div class="t kurang"><b>8</b><span>KURANG</span></div>
+        <div class="t lebih"><b>3</b><span>LEBIH</span></div>
+        <div class="t belum"><b>72</b><span>BELUM</span></div>
+      </div>
+    </div>
+    <div class="acts">
+      <div class="btn btn-undo"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4.5 9.5 9 5"/><path d="M4.5 9.5H14a5.5 5.5 0 0 1 0 11h-3.5"/></svg>Undo</div>
+      <div class="btn btn-qty"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Input Qty / Dus</div>
+    </div>
+    <div class="acts2">
+      <div class="gbtn"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 12a8.8 8.8 0 1 0 2.9-6.5"/><path d="M3 4.5v4.8h4.8"/><path d="M12 7.6V12l3 1.9"/></svg>Riwayat <span class="cnt">24</span></div>
+      <div class="gbtn"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.6"/><path d="M20.2 20.2l-4.4-4.4"/></svg>Cari Manual</div>
+      <div class="gbtn gbtn-rekap">Rekap <svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12h15"/><path d="M13.5 6l6 6-6 6"/></svg></div>
+    </div>
+    <div class="scanfoot"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.6l5 5L19.5 7"/></svg>Tersimpan otomatis di perangkat · 08:47:12</div>
+    <div class="navbar scanNav"><span></span></div>
+  </div>
+<div class="veil">
+  <div class="scrim"></div>
+  <div class="sheet">
+    <div class="grab"></div>
+    <div class="sh-head">
+      <div><h3>Input Qty</h3><p>Tambah qty tanpa scan barcode</p></div>
+      <div class="iconbtn"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></div>
+    </div>
+    <div class="prodbox"><b>PAPER ONE FC 75 GR A4</b><span>#1 · 0012345 · Target 20 · Ter-scan 0</span></div>
+    <div class="tabs"><div class="tab">Tambah Langsung</div><div class="tab on">Mode Dus / Kali</div></div>
+    <div class="sh-body">
+      <div class="steppers">
+        <div class="sfield"><label>JUMLAH DUS</label><div class="stepbox"><span class="sbtn"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg></span><span class="sval">4</span><span class="sbtn"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span></div></div>
+        <div class="sx">×</div>
+        <div class="sfield"><label>ISI PER DUS <em>· PCS</em></label><div class="stepbox"><span class="sbtn"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg></span><span class="sval">5</span><span class="sbtn"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span></div></div>
+      </div>
+      <div class="calcbox">
+        <div class="calc-top">HASIL TAMBAHAN</div>
+        <div class="calc-line"><span class="calc-expr">4 × 5</span><span class="calc-res">20<small>pcs</small></span></div>
+        <div class="calc-fore"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.6l5 5L19.5 7"/></svg>Setelah simpan: <b>20 / 20</b> · PAS</div>
+      </div>
+      <div class="sh-note">Dicatat di Riwayat Scan sebagai <b>+20 (4×5)</b>.</div>
+    </div>
+    <div class="sh-foot">
+      <div class="btn"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Simpan +20 pcs</div>
+      <div class="navbar"><span></span></div>
+    </div>
+  </div>
+</div>
+</div></div>
+</section>
+<section class="shot" data-shot="05">
+  <div class="shot-head"><span class="shot-idx">05</span><span class="shot-title">Rekap — Ceklis Kertas EDP</span><span class="shot-tag">Rekap</span></div>
+  <div class="device">
+<div class="screen">
+  <div class="chrome">
+    <div class="statusbar"><span class="sbclock">08:47</span>
+<div class="sbic">
+<svg viewBox="0 0 15 11"><rect x="0" y="7.4" width="2.6" height="3.6" rx=".7" fill="currentColor"/><rect x="4" y="5.2" width="2.6" height="5.8" rx=".7" fill="currentColor"/><rect x="8" y="2.8" width="2.6" height="8.2" rx=".7" fill="currentColor"/><rect x="12" y="0" width="2.6" height="11" rx=".7" fill="currentColor"/></svg>
+<svg viewBox="0 0 16 11"><path d="M1.2 3.6C3.1 1.9 5.4 1 8 1s4.9.9 6.8 2.6" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"/><path d="M3.5 6.1C4.7 5 6.2 4.4 8 4.4s3.3.6 4.5 1.7" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"/><circle cx="8" cy="9" r="1.3" fill="currentColor"/></svg>
+<svg viewBox="0 0 23 11"><rect x=".6" y=".6" width="18.8" height="9.8" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.1" opacity=".45"/><rect x="2.1" y="2.1" width="13.6" height="6.8" rx="1.2" fill="currentColor"/><path d="M21 3.6c1.2.5 1.2 3.3 0 3.8V3.6z" fill="currentColor" opacity=".45"/></svg>
+</div></div>
+    <div class="bar">
+      <div class="iconbtn"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg></div>
+      <div class="ttlblock"><div class="ttl">Rekap</div><div class="tsub">Transfer Order 0247 · 95 item · urut kertas EDP</div></div>
+      <div class="iconbtn shift"><svg class="ic " viewBox="0 0 24 24" fill="currentColor" stroke="none"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg></div>
+    </div>
+  </div>
+  <div class="rekbody">
+    <div class="filters">
+      <span class="fchip on">Semua <em>95</em></span>
+      <span class="fchip">Belum <em>72</em></span>
+      <span class="fchip">Kurang <em>8</em></span>
+      <span class="fchip">Lebih <em>3</em></span>
+      <span class="fchip">Pas <em>12</em></span>
+      <span class="fchip">Tidak di List <em>2</em></span>
+    </div>
+    <div class="list">
+      <div class="lhead"><span>CEKLIS KERTAS</span><span>SCAN / TARGET</span></div>
+      <div class="rrow">
+  <div class="rchk"><div class="rbox on"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.6l5 5L19.5 7"/></svg></div></div>
+  <div class="rnum">#1</div>
+  <div class="rmain"><div class="rname">PAPER ONE FC 75 GR A4</div><div class="rmeta">0012345</div></div>
+  <div class="rright"><div class="rqty"><b>20</b> / 20</div><span class="badge b-pas"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.6l5 5L19.5 7"/></svg>PAS</span></div>
+</div><div class="rrow">
+  <div class="rchk"><div class="rbox on"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.6l5 5L19.5 7"/></svg></div></div>
+  <div class="rnum">#2</div>
+  <div class="rmain"><div class="rname">PAPER ONE FC 80 GR A4</div><div class="rmeta">0012388</div></div>
+  <div class="rright"><div class="rqty"><b>10</b> / 10</div><span class="badge b-pas"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.6l5 5L19.5 7"/></svg>PAS</span></div>
+</div><div class="rrow">
+  <div class="rchk"><div class="rbox"></div></div>
+  <div class="rnum">#3</div>
+  <div class="rmain"><div class="rname">BUKU TULIS SIDU 38 LBR</div><div class="rmeta">0045210</div><div class="rnote"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.1-4.1L16.3 4.7a2.05 2.05 0 0 1 2.9 2.9L8 18.8 4 20z"/><path d="M14.6 6.4l3 3"/></svg>belum ketemu 6 pcs</div></div>
+  <div class="rright"><div class="rqty"><b>18</b> / 24</div><span class="badge b-kurang">KURANG 6</span></div>
+</div><div class="rrow">
+  <div class="rchk"><div class="rbox"></div></div>
+  <div class="rnum">#4</div>
+  <div class="rmain"><div class="rname">BUKU TULIS SIDU 58 LBR</div><div class="rmeta">0045211</div><div class="rnote"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.1-4.1L16.3 4.7a2.05 2.05 0 0 1 2.9 2.9L8 18.8 4 20z"/><path d="M14.6 6.4l3 3"/></svg>dus penyok</div></div>
+  <div class="rright"><div class="rqty"><b>5</b> / 24</div><span class="badge b-kurang">KURANG 19</span></div>
+</div><div class="rrow">
+  <div class="rchk"><div class="rbox on"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.6l5 5L19.5 7"/></svg></div></div>
+  <div class="rnum">#5</div>
+  <div class="rmain"><div class="rname">PULPEN STANDARD AE7</div><div class="rmeta">0078402</div></div>
+  <div class="rright"><div class="rqty"><b>13</b> / 12</div><span class="badge b-lebih">LEBIH +1</span></div>
+</div><div class="rrow">
+  <div class="rchk"><div class="rbox"></div></div>
+  <div class="rnum">#6</div>
+  <div class="rmain"><div class="rname">PAPER ONE FC 70 GR F4</div><div class="rmeta">0062101</div><div class="rnote"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.1-4.1L16.3 4.7a2.05 2.05 0 0 1 2.9 2.9L8 18.8 4 20z"/><path d="M14.6 6.4l3 3"/></svg>kurang 1 rim</div></div>
+  <div class="rright"><div class="rqty"><b>23</b> / 24</div><span class="badge b-kurang">KURANG 1</span></div>
+</div><div class="rrow">
+  <div class="rchk"><div class="rbox"></div></div>
+  <div class="rnum">#7</div>
+  <div class="rmain"><div class="rname">JOYKO HIGHLIGHTER <span class="nw">HL-20</span></div><div class="rmeta">0051203</div></div>
+  <div class="rright"><div class="rqty"><b>0</b> / 12</div><span class="badge b-belum">BELUM</span></div>
+</div><div class="rrow">
+  <div class="rchk"><div class="rbox"></div></div>
+  <div class="rnum">#8</div>
+  <div class="rmain"><div class="rname">SNOWMAN HIGHLIGHTER <span class="nw">V-20</span></div><div class="rmeta">0051204</div></div>
+  <div class="rright"><div class="rqty"><b>0</b> / 12</div><span class="badge b-belum">BELUM</span></div>
+</div><div class="rrow">
+  <div class="rchk"><div class="rbox"></div></div>
+  <div class="rnum">#9</div>
+  <div class="rmain"><div class="rname">MAP PLASTIK L-FOLDER</div><div class="rmeta">0063310</div></div>
+  <div class="rright"><div class="rqty"><b>0</b> / 10</div><span class="badge b-belum">BELUM</span></div>
+</div>
+    </div>
+  </div>
+  <div class="dock">
+    <div class="duo">
+      <div class="btn outline"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15.5V3.5"/><path d="M8 7.5l4-4 4 4"/><path d="M5 12.5v6a1.6 1.6 0 0 0 1.6 1.6h10.8A1.6 1.6 0 0 0 19 18.5v-6"/></svg>Bagikan Ringkasan</div>
+      <div class="btn primary"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 21V4"/><path d="M5.5 4.5h11l-2.6 4 2.6 4h-11"/></svg>Tandai Selesai</div>
+    </div>
+    <div class="navbar"><span></span></div>
+  </div>
+</div></div>
+</section>
+<section class="shot" data-shot="06">
+  <div class="shot-head"><span class="shot-idx">06</span><span class="shot-title">Riwayat Scan — Undo per Baris</span><span class="shot-tag">Log</span></div>
+  <div class="device">
+<div class="screen">
+  <div class="scam">
+    <svg class="camscene" viewBox="0 0 360 372" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<filter id="blc" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="7"/></filter>
+<filter id="bl2c" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="2.6"/></filter>
+</defs>
+<rect width="360" height="372" fill="#1E2530"/>
+<g filter="url(#blc)">
+<rect x="-30" y="16" width="144" height="88" rx="4" fill="#2A3341"/>
+<rect x="240" y="-10" width="160" height="92" rx="4" fill="#2B3442"/>
+<rect x="120" y="-34" width="120" height="70" rx="4" fill="#252E3B"/>
+<rect x="-30" y="106" width="86" height="58" rx="4" fill="#28313E"/>
+</g>
+<g filter="url(#bl2c)">
+<polygon points="0,82 48,73 62,128 0,139" fill="#6B5B46"/>
+<polygon points="0,139 62,128 60,170 0,180" fill="#584A38"/>
+</g>
+<rect x="0" y="254" width="360" height="118" fill="#38322B"/>
+<rect x="0" y="254" width="360" height="3" fill="#4B4237"/>
+<ellipse cx="192" cy="266" rx="158" ry="12" fill="#0A0E14" opacity=".62" filter="url(#blc)"/>
+<polygon points="116,62 268,70 322,156 58,148" fill="#C7A87E"/>
+<polygon points="58,148 322,156 318,260 60,254" fill="#AF8D64"/>
+<polygon points="58,148 128,150 129,255 60,254" fill="#A07F58" opacity=".5"/>
+<polygon points="180,65 204,66 207,153 173,151" fill="#E0C8A3" opacity=".42"/>
+<line x1="58" y1="148" x2="322" y2="156" stroke="#E6D0B2" stroke-width="1" opacity=".45"/>
+<line x1="116" y1="62" x2="268" y2="70" stroke="#E6D0B2" stroke-width="1" opacity=".35"/>
+<g transform="rotate(1.5 180 205)">
+<rect x="113" y="170" width="134" height="72" rx="2" fill="#F2EFE6"/>
+<rect x="113" y="170" width="134" height="1.4" fill="#DAD3C4"/>
+<text x="119" y="181.5" font-family="Inter, sans-serif" font-size="6.2" font-weight="700" letter-spacing=".2" fill="#1F2937">PAPER ONE FC 75 GR A4</text>
+<text x="241" y="181.5" text-anchor="end" font-family="Inter, sans-serif" font-size="4.6" font-weight="600" fill="#4B5563">20 PCS</text>
+<rect x="120.00" y="186" width="2.67" height="33" fill="#101418"/><rect x="124.00" y="186" width="1.33" height="33" fill="#101418"/><rect x="128.00" y="186" width="1.33" height="33" fill="#101418"/><rect x="133.33" y="186" width="1.33" height="33" fill="#101418"/><rect x="136.00" y="186" width="2.67" height="33" fill="#101418"/><rect x="140.00" y="186" width="1.33" height="33" fill="#101418"/><rect x="145.33" y="186" width="1.33" height="33" fill="#101418"/><rect x="149.33" y="186" width="1.33" height="33" fill="#101418"/><rect x="152.00" y="186" width="2.67" height="33" fill="#101418"/><rect x="157.33" y="186" width="1.33" height="33" fill="#101418"/><rect x="162.67" y="186" width="1.33" height="33" fill="#101418"/><rect x="165.33" y="186" width="1.33" height="33" fill="#101418"/><rect x="169.33" y="186" width="2.67" height="33" fill="#101418"/><rect x="173.33" y="186" width="4.00" height="33" fill="#101418"/><rect x="178.67" y="186" width="1.33" height="33" fill="#101418"/><rect x="182.67" y="186" width="1.33" height="33" fill="#101418"/><rect x="188.00" y="186" width="1.33" height="33" fill="#101418"/><rect x="190.67" y="186" width="2.67" height="33" fill="#101418"/><rect x="196.00" y="186" width="1.33" height="33" fill="#101418"/><rect x="198.67" y="186" width="2.67" height="33" fill="#101418"/><rect x="202.67" y="186" width="4.00" height="33" fill="#101418"/><rect x="208.00" y="186" width="2.67" height="33" fill="#101418"/><rect x="212.00" y="186" width="1.33" height="33" fill="#101418"/><rect x="216.00" y="186" width="1.33" height="33" fill="#101418"/><rect x="218.67" y="186" width="4.00" height="33" fill="#101418"/><rect x="225.33" y="186" width="1.33" height="33" fill="#101418"/><rect x="229.33" y="186" width="1.33" height="33" fill="#101418"/><rect x="232.00" y="186" width="2.67" height="33" fill="#101418"/><rect x="236.00" y="186" width="2.67" height="33" fill="#101418"/>
+<text x="180" y="235" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.4" font-weight="700" letter-spacing="1.4" fill="#111827">0012345</text>
+</g>
+</svg>
+    <div class="camvig"></div>
+    <div class="scanwin"><i class="cnr tl"></i><i class="cnr tr"></i><i class="cnr bl"></i><i class="cnr br"></i></div>
+    <div class="camui">
+      <div class="statusbar ondark"><span class="sbclock">08:47</span>
+<div class="sbic">
+<svg viewBox="0 0 15 11"><rect x="0" y="7.4" width="2.6" height="3.6" rx=".7" fill="currentColor"/><rect x="4" y="5.2" width="2.6" height="5.8" rx=".7" fill="currentColor"/><rect x="8" y="2.8" width="2.6" height="8.2" rx=".7" fill="currentColor"/><rect x="12" y="0" width="2.6" height="11" rx=".7" fill="currentColor"/></svg>
+<svg viewBox="0 0 16 11"><path d="M1.2 3.6C3.1 1.9 5.4 1 8 1s4.9.9 6.8 2.6" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"/><path d="M3.5 6.1C4.7 5 6.2 4.4 8 4.4s3.3.6 4.5 1.7" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"/><circle cx="8" cy="9" r="1.3" fill="currentColor"/></svg>
+<svg viewBox="0 0 23 11"><rect x=".6" y=".6" width="18.8" height="9.8" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.1" opacity=".45"/><rect x="2.1" y="2.1" width="13.6" height="6.8" rx="1.2" fill="currentColor"/><path d="M21 3.6c1.2.5 1.2 3.3 0 3.8V3.6z" fill="currentColor" opacity=".45"/></svg>
+</div></div>
+      <div class="cambar">
+        <div class="iconbtn"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg></div>
+        <div><div class="carname">Transfer Order 0247</div><div class="carsub">Scan barang</div></div>
+        <div class="grow"></div>
+        <div class="ctools">
+          <div class="ctool"><svg class="ic " viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M13.2 2.6L5.1 13.4h5.6l-1 8 8.2-11h-5.7l1-7.8z"/></svg></div>
+          <div class="ctool"><svg class="ic " viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="7" y="5" width="3.4" height="14" rx="1"/><rect x="13.6" y="5" width="3.4" height="14" rx="1"/></svg></div>
+        </div>
+      </div>
+    </div>
+    <div class="camhint">Arahkan barcode ke dalam kotak</div>
+    <div class="camchip"><i></i>Kamera aktif · Quick +1</div>
+  </div>
+  <div class="panel">
+    <div class="lastcard">
+      <div class="lc-top"><span class="lc-id">#1 · 0012345</span><span class="badge b-pas"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.6l5 5L19.5 7"/></svg>PAS</span></div>
+      <div class="lc-name">PAPER ONE FC 75 GR A4</div>
+      <div class="lc-bot">
+        <div class="lc-qty"><b>20</b><span>/ 20</span></div>
+        <div class="lc-add">Baru +20<em>4×5</em></div>
+      </div>
+    </div>
+    <div class="prog">
+      <div class="prog-top"><span class="prog-lab"><b>12</b> / 95 <span class="pas">Item PAS</span></span><span class="prog-pct">13%</span></div>
+      <div class="pbar"><i style="width:12.6%"></i></div>
+      <div class="tally">
+        <div class="t pas"><b>12</b><span>PAS</span></div>
+        <div class="t kurang"><b>8</b><span>KURANG</span></div>
+        <div class="t lebih"><b>3</b><span>LEBIH</span></div>
+        <div class="t belum"><b>72</b><span>BELUM</span></div>
+      </div>
+    </div>
+    <div class="acts">
+      <div class="btn btn-undo"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4.5 9.5 9 5"/><path d="M4.5 9.5H14a5.5 5.5 0 0 1 0 11h-3.5"/></svg>Undo</div>
+      <div class="btn btn-qty"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Input Qty / Dus</div>
+    </div>
+    <div class="acts2">
+      <div class="gbtn"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 12a8.8 8.8 0 1 0 2.9-6.5"/><path d="M3 4.5v4.8h4.8"/><path d="M12 7.6V12l3 1.9"/></svg>Riwayat <span class="cnt">24</span></div>
+      <div class="gbtn"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.6"/><path d="M20.2 20.2l-4.4-4.4"/></svg>Cari Manual</div>
+      <div class="gbtn gbtn-rekap">Rekap <svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12h15"/><path d="M13.5 6l6 6-6 6"/></svg></div>
+    </div>
+    <div class="scanfoot"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.6l5 5L19.5 7"/></svg>Tersimpan otomatis di perangkat · 08:47:12</div>
+    <div class="navbar scanNav"><span></span></div>
+  </div>
+<div class="veil">
+  <div class="scrim"></div>
+  <div class="sheet">
+    <div class="grab"></div>
+    <div class="sh-head">
+      <div><h3>Riwayat Scan</h3><p>Transfer Order 0247 · 24 log · terbaru di atas</p></div>
+      <div class="iconbtn"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></div>
+    </div>
+    <div class="rlog"><div class="lrow">
+  <div class="ltime"><b>08:47:12</b><span class="mult">MULTIPLIER</span></div>
+  <div class="lmain"><div class="lname">PAPER ONE FC 75 GR A4</div><div class="lmeta">#1 · 0012345</div></div>
+  <div class="ldelta">+20<em>4×5</em></div>
+  <div class="ldel"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9.2 7V4.6h5.6V7"/><path d="M6.6 7l.9 12.4h9l.9-12.4"/><path d="M10.1 11v5.2M13.9 11v5.2"/></svg></div>
+</div><div class="lrow">
+  <div class="ltime"><b>08:46:03</b><span class="">SCAN</span></div>
+  <div class="lmain"><div class="lname">PULPEN STANDARD AE7</div><div class="lmeta">#5 · 0078402</div></div>
+  <div class="ldelta">+1</div>
+  <div class="ldel"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9.2 7V4.6h5.6V7"/><path d="M6.6 7l.9 12.4h9l.9-12.4"/><path d="M10.1 11v5.2M13.9 11v5.2"/></svg></div>
+</div><div class="lrow">
+  <div class="ltime"><b>08:45:31</b><span class="">SCAN</span></div>
+  <div class="lmain"><div class="lname">PULPEN STANDARD AE7</div><div class="lmeta">#5 · 0078402</div></div>
+  <div class="ldelta">+1</div>
+  <div class="ldel"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9.2 7V4.6h5.6V7"/><path d="M6.6 7l.9 12.4h9l.9-12.4"/><path d="M10.1 11v5.2M13.9 11v5.2"/></svg></div>
+</div><div class="lrow">
+  <div class="ltime"><b>08:44:58</b><span class="">SCAN</span></div>
+  <div class="lmain"><div class="lname unk">Tidak ada di list EDP</div><div class="lmeta"><span class="ptag">TIDAK DI LIST</span> · 0099112</div></div>
+  <div class="ldelta">+1</div>
+  <div class="ldel"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9.2 7V4.6h5.6V7"/><path d="M6.6 7l.9 12.4h9l.9-12.4"/><path d="M10.1 11v5.2M13.9 11v5.2"/></svg></div>
+</div><div class="lrow">
+  <div class="ltime"><b>08:43:20</b><span class="man">MANUAL</span></div>
+  <div class="lmain"><div class="lname">BUKU TULIS SIDU 58 LBR</div><div class="lmeta">#4 · 0045211</div></div>
+  <div class="ldelta">+5</div>
+  <div class="ldel"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9.2 7V4.6h5.6V7"/><path d="M6.6 7l.9 12.4h9l.9-12.4"/><path d="M10.1 11v5.2M13.9 11v5.2"/></svg></div>
+</div><div class="lrow">
+  <div class="ltime"><b>08:42:02</b><span class="">SCAN</span></div>
+  <div class="lmain"><div class="lname">BUKU TULIS SIDU 38 LBR</div><div class="lmeta">#3 · 0045210</div></div>
+  <div class="ldelta">+1</div>
+  <div class="ldel"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9.2 7V4.6h5.6V7"/><path d="M6.6 7l.9 12.4h9l.9-12.4"/><path d="M10.1 11v5.2M13.9 11v5.2"/></svg></div>
+</div><div class="lrow">
+  <div class="ltime"><b>08:41:47</b><span class="">SCAN</span></div>
+  <div class="lmain"><div class="lname">BUKU TULIS SIDU 38 LBR</div><div class="lmeta">#3 · 0045210</div></div>
+  <div class="ldelta">+1</div>
+  <div class="ldel"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9.2 7V4.6h5.6V7"/><path d="M6.6 7l.9 12.4h9l.9-12.4"/><path d="M10.1 11v5.2M13.9 11v5.2"/></svg></div>
+</div><div class="lrow">
+  <div class="ltime"><b>08:41:12</b><span class="">SCAN</span></div>
+  <div class="lmain"><div class="lname">PAPER ONE FC 80 GR A4</div><div class="lmeta">#2 · 0012388</div></div>
+  <div class="ldelta">+1</div>
+  <div class="ldel"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9.2 7V4.6h5.6V7"/><path d="M6.6 7l.9 12.4h9l.9-12.4"/><path d="M10.1 11v5.2M13.9 11v5.2"/></svg></div>
+</div></div>
+    <div class="rfoot">Hapus satu log = kurangi qty item terkait. Tidak bisa dibatalkan.</div>
+    <div class="navbar rhistNav"><span></span></div>
+  </div>
+</div>
+</div></div>
+</section>
+<section class="shot" data-shot="07">
+  <div class="shot-head"><span class="shot-idx">07</span><span class="shot-title">Pengaturan — Debounce &amp; Kamera</span><span class="shot-tag">Setelan</span></div>
+  <div class="device">
+<div class="screen">
+  <div class="chrome">
+    <div class="statusbar"><span class="sbclock">08:47</span>
+<div class="sbic">
+<svg viewBox="0 0 15 11"><rect x="0" y="7.4" width="2.6" height="3.6" rx=".7" fill="currentColor"/><rect x="4" y="5.2" width="2.6" height="5.8" rx=".7" fill="currentColor"/><rect x="8" y="2.8" width="2.6" height="8.2" rx=".7" fill="currentColor"/><rect x="12" y="0" width="2.6" height="11" rx=".7" fill="currentColor"/></svg>
+<svg viewBox="0 0 16 11"><path d="M1.2 3.6C3.1 1.9 5.4 1 8 1s4.9.9 6.8 2.6" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"/><path d="M3.5 6.1C4.7 5 6.2 4.4 8 4.4s3.3.6 4.5 1.7" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"/><circle cx="8" cy="9" r="1.3" fill="currentColor"/></svg>
+<svg viewBox="0 0 23 11"><rect x=".6" y=".6" width="18.8" height="9.8" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.1" opacity=".45"/><rect x="2.1" y="2.1" width="13.6" height="6.8" rx="1.2" fill="currentColor"/><path d="M21 3.6c1.2.5 1.2 3.3 0 3.8V3.6z" fill="currentColor" opacity=".45"/></svg>
+</div></div>
+    <div class="bar">
+      <div class="iconbtn"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg></div>
+      <div class="ttlblock"><div class="ttl">Pengaturan</div></div>
+    </div>
+  </div>
+  <div class="setbody">
+    <div class="sec"><h4>SCANNER</h4><span>Berlaku untuk semua order</span></div>
+    <div class="setcard">
+      <div class="setrow">
+        <div class="rt">Debounce barcode</div>
+        <div class="rs">Jeda minimum sebelum barcode yang sama dihitung lagi.</div>
+        <div class="seg3"><span>Cepat · 800 ms</span><span class="on">Normal · 1200 ms</span><span>Aman · 2000 ms</span></div>
+      </div>
+      <div class="setrow flex"><div><div class="rt">Bunyi &amp; getar</div><div class="rs">Nada berbeda untuk Kurang, PAS, Lebih, dan Tidak di List.</div></div><div class="toggle on"><i></i></div></div>
+      <div class="setrow flex"><div><div class="rt">Layar tetap menyala</div><div class="rs">Berlaku hanya saat berada di layar Scan.</div></div><div class="toggle on"><i></i></div></div>
+    </div>
+    <div class="sec"><h4>ORDER &amp; DATA</h4></div>
+    <div class="setcard">
+      <div class="setrow link"><span><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 12a8.8 8.8 0 1 0 2.9-6.5"/><path d="M3 4.5v4.8h4.8"/><path d="M12 7.6V12l3 1.9"/></svg></span><div><div class="rt">Reset order aktif</div><div class="rs">Kembalikan semua qty ter-scan ke 0.</div></div><span class="chev"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12h15"/><path d="M13.5 6l6 6-6 6"/></svg></span></div>
+      <div class="setrow link danger"><span><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9.2 7V4.6h5.6V7"/><path d="M6.6 7l.9 12.4h9l.9-12.4"/><path d="M10.1 11v5.2M13.9 11v5.2"/></svg></span><div><div class="rt">Hapus semua data order</div><div class="rs">Perlu konfirmasi 2 langkah.</div></div><span class="chev"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12h15"/><path d="M13.5 6l6 6-6 6"/></svg></span></div>
+    </div>
+    <div class="sec"><h4>TENTANG</h4></div>
+    <div class="setcard">
+      <div class="setrow"><div class="rt">Format file EDP</div><div class="rs">Excel (.xlsx), CSV, dan Word (.docx — tabel pertama).</div></div>
+      <div class="setrow flex"><div><div class="rt">SOA Scanner 1.0.0</div><div class="rs">Offline-first · data tersimpan di perangkat ini.</div></div></div>
+    </div>
+    <div class="setfoot">Identitas visual: Gramedia<br>Dibuat untuk operator mutasi &amp; packing</div>
+    <div class="navbar"><span></span></div>
+  </div>
+</div></div>
+</section>
+<section class="shot" data-shot="08">
+  <div class="shot-head"><span class="shot-idx">08</span><span class="shot-title">Konfirmasi — Tandai Order Selesai</span><span class="shot-tag">Selesai</span></div>
+  <div class="device">
+<div class="screen">
+  <div class="chrome">
+    <div class="statusbar"><span class="sbclock">08:47</span>
+<div class="sbic">
+<svg viewBox="0 0 15 11"><rect x="0" y="7.4" width="2.6" height="3.6" rx=".7" fill="currentColor"/><rect x="4" y="5.2" width="2.6" height="5.8" rx=".7" fill="currentColor"/><rect x="8" y="2.8" width="2.6" height="8.2" rx=".7" fill="currentColor"/><rect x="12" y="0" width="2.6" height="11" rx=".7" fill="currentColor"/></svg>
+<svg viewBox="0 0 16 11"><path d="M1.2 3.6C3.1 1.9 5.4 1 8 1s4.9.9 6.8 2.6" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"/><path d="M3.5 6.1C4.7 5 6.2 4.4 8 4.4s3.3.6 4.5 1.7" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"/><circle cx="8" cy="9" r="1.3" fill="currentColor"/></svg>
+<svg viewBox="0 0 23 11"><rect x=".6" y=".6" width="18.8" height="9.8" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.1" opacity=".45"/><rect x="2.1" y="2.1" width="13.6" height="6.8" rx="1.2" fill="currentColor"/><path d="M21 3.6c1.2.5 1.2 3.3 0 3.8V3.6z" fill="currentColor" opacity=".45"/></svg>
+</div></div>
+    <div class="bar">
+      <div class="iconbtn"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg></div>
+      <div class="ttlblock"><div class="ttl">Rekap</div><div class="tsub">Transfer Order 0247 · 95 item · urut kertas EDP</div></div>
+      <div class="iconbtn shift"><svg class="ic " viewBox="0 0 24 24" fill="currentColor" stroke="none"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg></div>
+    </div>
+  </div>
+  <div class="rekbody">
+    <div class="filters">
+      <span class="fchip on">Semua <em>95</em></span>
+      <span class="fchip">Belum <em>72</em></span>
+      <span class="fchip">Kurang <em>8</em></span>
+      <span class="fchip">Lebih <em>3</em></span>
+      <span class="fchip">Pas <em>12</em></span>
+      <span class="fchip">Tidak di List <em>2</em></span>
+    </div>
+    <div class="list">
+      <div class="lhead"><span>CEKLIS KERTAS</span><span>SCAN / TARGET</span></div>
+      <div class="rrow">
+  <div class="rchk"><div class="rbox on"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.6l5 5L19.5 7"/></svg></div></div>
+  <div class="rnum">#1</div>
+  <div class="rmain"><div class="rname">PAPER ONE FC 75 GR A4</div><div class="rmeta">0012345</div></div>
+  <div class="rright"><div class="rqty"><b>20</b> / 20</div><span class="badge b-pas"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.6l5 5L19.5 7"/></svg>PAS</span></div>
+</div><div class="rrow">
+  <div class="rchk"><div class="rbox on"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.6l5 5L19.5 7"/></svg></div></div>
+  <div class="rnum">#2</div>
+  <div class="rmain"><div class="rname">PAPER ONE FC 80 GR A4</div><div class="rmeta">0012388</div></div>
+  <div class="rright"><div class="rqty"><b>10</b> / 10</div><span class="badge b-pas"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.6l5 5L19.5 7"/></svg>PAS</span></div>
+</div><div class="rrow">
+  <div class="rchk"><div class="rbox"></div></div>
+  <div class="rnum">#3</div>
+  <div class="rmain"><div class="rname">BUKU TULIS SIDU 38 LBR</div><div class="rmeta">0045210</div><div class="rnote"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.1-4.1L16.3 4.7a2.05 2.05 0 0 1 2.9 2.9L8 18.8 4 20z"/><path d="M14.6 6.4l3 3"/></svg>belum ketemu 6 pcs</div></div>
+  <div class="rright"><div class="rqty"><b>18</b> / 24</div><span class="badge b-kurang">KURANG 6</span></div>
+</div><div class="rrow">
+  <div class="rchk"><div class="rbox"></div></div>
+  <div class="rnum">#4</div>
+  <div class="rmain"><div class="rname">BUKU TULIS SIDU 58 LBR</div><div class="rmeta">0045211</div><div class="rnote"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.1-4.1L16.3 4.7a2.05 2.05 0 0 1 2.9 2.9L8 18.8 4 20z"/><path d="M14.6 6.4l3 3"/></svg>dus penyok</div></div>
+  <div class="rright"><div class="rqty"><b>5</b> / 24</div><span class="badge b-kurang">KURANG 19</span></div>
+</div><div class="rrow">
+  <div class="rchk"><div class="rbox on"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.6l5 5L19.5 7"/></svg></div></div>
+  <div class="rnum">#5</div>
+  <div class="rmain"><div class="rname">PULPEN STANDARD AE7</div><div class="rmeta">0078402</div></div>
+  <div class="rright"><div class="rqty"><b>13</b> / 12</div><span class="badge b-lebih">LEBIH +1</span></div>
+</div><div class="rrow">
+  <div class="rchk"><div class="rbox"></div></div>
+  <div class="rnum">#6</div>
+  <div class="rmain"><div class="rname">PAPER ONE FC 70 GR F4</div><div class="rmeta">0062101</div><div class="rnote"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.1-4.1L16.3 4.7a2.05 2.05 0 0 1 2.9 2.9L8 18.8 4 20z"/><path d="M14.6 6.4l3 3"/></svg>kurang 1 rim</div></div>
+  <div class="rright"><div class="rqty"><b>23</b> / 24</div><span class="badge b-kurang">KURANG 1</span></div>
+</div><div class="rrow">
+  <div class="rchk"><div class="rbox"></div></div>
+  <div class="rnum">#7</div>
+  <div class="rmain"><div class="rname">JOYKO HIGHLIGHTER <span class="nw">HL-20</span></div><div class="rmeta">0051203</div></div>
+  <div class="rright"><div class="rqty"><b>0</b> / 12</div><span class="badge b-belum">BELUM</span></div>
+</div><div class="rrow">
+  <div class="rchk"><div class="rbox"></div></div>
+  <div class="rnum">#8</div>
+  <div class="rmain"><div class="rname">SNOWMAN HIGHLIGHTER <span class="nw">V-20</span></div><div class="rmeta">0051204</div></div>
+  <div class="rright"><div class="rqty"><b>0</b> / 12</div><span class="badge b-belum">BELUM</span></div>
+</div><div class="rrow">
+  <div class="rchk"><div class="rbox"></div></div>
+  <div class="rnum">#9</div>
+  <div class="rmain"><div class="rname">MAP PLASTIK L-FOLDER</div><div class="rmeta">0063310</div></div>
+  <div class="rright"><div class="rqty"><b>0</b> / 10</div><span class="badge b-belum">BELUM</span></div>
+</div>
+    </div>
+  </div>
+  <div class="dock">
+    <div class="duo">
+      <div class="btn outline"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15.5V3.5"/><path d="M8 7.5l4-4 4 4"/><path d="M5 12.5v6a1.6 1.6 0 0 0 1.6 1.6h10.8A1.6 1.6 0 0 0 19 18.5v-6"/></svg>Bagikan Ringkasan</div>
+      <div class="btn primary"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 21V4"/><path d="M5.5 4.5h11l-2.6 4 2.6 4h-11"/></svg>Tandai Selesai</div>
+    </div>
+    <div class="navbar"><span></span></div>
+  </div>
+<div class="veil">
+  <div class="scrim"></div>
+  <div class="dialog">
+    <h3>Tandai transfer order selesai?</h3>
+    <div class="dsub">Transfer Order 0247 · 95 item · 24 Des 2026</div>
+    <div class="dstats">
+      <div><b class="g">12</b><span>PAS</span></div>
+      <div><b class="a">8</b><span>KURANG</span></div>
+      <div><b class="r">3</b><span>LEBIH</span></div>
+      <div><b>72</b><span>BELUM</span></div>
+    </div>
+    <div class="dnote"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".6" fill="currentColor"/></svg><span>Masih ada 11 item berselisih dan 72 item belum di-scan. Transfer order yang selesai tetap bisa dibuka kembali dari arsip.</span></div>
+    <div class="dcheck"><span class="rbox on"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.6l5 5L19.5 7"/></svg></span><div><b>Kertas EDP sudah diceklis manual</b><i>Saya sudah mencocokkan hasil scan dengan kertas continuous form.</i></div></div>
+    <div class="dacts"><div class="btn outline">Batal</div><div class="btn"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 21V4"/><path d="M5.5 4.5h11l-2.6 4 2.6 4h-11"/></svg>Tandai Selesai</div></div>
+  </div>
+</div>
+</div></div>
+</section>
+<section class="shot" data-shot="09">
+  <div class="shot-head"><span class="shot-idx">09</span><span class="shot-title">Ganti Nama — Transfer Order</span><span class="shot-tag">Rename</span></div>
+  <div class="device">
+<div class="screen">
+  <div class="chrome">
+    <div class="statusbar"><span class="sbclock">08:47</span>
+<div class="sbic">
+<svg viewBox="0 0 15 11"><rect x="0" y="7.4" width="2.6" height="3.6" rx=".7" fill="currentColor"/><rect x="4" y="5.2" width="2.6" height="5.8" rx=".7" fill="currentColor"/><rect x="8" y="2.8" width="2.6" height="8.2" rx=".7" fill="currentColor"/><rect x="12" y="0" width="2.6" height="11" rx=".7" fill="currentColor"/></svg>
+<svg viewBox="0 0 16 11"><path d="M1.2 3.6C3.1 1.9 5.4 1 8 1s4.9.9 6.8 2.6" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"/><path d="M3.5 6.1C4.7 5 6.2 4.4 8 4.4s3.3.6 4.5 1.7" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"/><circle cx="8" cy="9" r="1.3" fill="currentColor"/></svg>
+<svg viewBox="0 0 23 11"><rect x=".6" y=".6" width="18.8" height="9.8" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.1" opacity=".45"/><rect x="2.1" y="2.1" width="13.6" height="6.8" rx="1.2" fill="currentColor"/><path d="M21 3.6c1.2.5 1.2 3.3 0 3.8V3.6z" fill="currentColor" opacity=".45"/></svg>
+</div></div>
+    <div class="bar homebar">
+      <svg class="hlogo" viewBox="0 0 264.6 45.46" fill="currentColor"><use href="#glogo"/></svg>
+      <span class="vsep"></span>
+      <span class="hname">SOA Scanner</span>
+      <div class="iconbtn"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M17.5 7H20M4 12h3.5M11.5 12H20M4 17h9M17.5 17H20"/><circle cx="15" cy="7" r="2.1"/><circle cx="9" cy="12" r="2.1"/><circle cx="15" cy="17" r="2.1"/></svg></div>
+    </div>
+  </div>
+  <div class="homebody">
+    <div class="krow"><span class="klabel">TRANSFER ORDER</span><span class="kcount">5 order · 2 aktif</span></div>
+    <div class="slabel"><i class="dot"></i>AKTIF <b>· 2</b></div>
+    <div class="ses">
+      <div class="ses-top"><span class="ses-name">Transfer Order 0247</span><span class="pill aktif">AKTIF</span><span class="ses-edit"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.1-4.1L16.3 4.7a2.05 2.05 0 0 1 2.9 2.9L8 18.8 4 20z"/><path d="M14.6 6.4l3 3"/></svg></span></div>
+      <div class="ses-meta">TO_0247_EDP.xlsx · <b>24 Des 2026, 08:12</b></div>
+      <div class="ses-prog"><span class="lab"><b>12</b> / 95 <span class="pas">PAS</span></span><span class="pct">13%</span></div>
+      <div class="pbar"><i style="width:12.6%"></i></div>
+      <div class="ses-stats"><span><i class="sdot dot-amber"></i><b>8</b> kurang</span><span><i class="sdot dot-red"></i><b>3</b> lebih</span><span><i class="sdot dot-slate"></i><b>72</b> belum</span></div>
+    </div>
+    <div class="ses">
+      <div class="ses-top"><span class="ses-name">Transfer Order 0248</span><span class="pill aktif">AKTIF</span><span class="ses-edit"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.1-4.1L16.3 4.7a2.05 2.05 0 0 1 2.9 2.9L8 18.8 4 20z"/><path d="M14.6 6.4l3 3"/></svg></span></div>
+      <div class="ses-meta">TO_0248_EDP.xlsx · <b>25 Des 2026, 07:55</b></div>
+      <div class="ses-prog"><span class="lab"><b>0</b> / 38 <span class="pas">PAS</span></span><span class="pct">0%</span></div>
+      <div class="pbar"><i style="width:0%"></i></div>
+      <div class="ses-stats"><span><i class="sdot dot-slate"></i><b>38</b> belum</span><span>Belum ada scan</span></div>
+    </div>
+    <div class="slabel done"><i class="dot"></i>SELESAI <b>· 3</b></div>
+    <div class="ses done">
+      <div class="ses-top"><span class="ses-name">Transfer Order 0244</span><span class="pill selesai">SELESAI</span><span class="ses-edit"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.1-4.1L16.3 4.7a2.05 2.05 0 0 1 2.9 2.9L8 18.8 4 20z"/><path d="M14.6 6.4l3 3"/></svg></span></div>
+      <div class="ses-meta">TO_0244_EDP.xlsx · 22 Des 2026 · <span class="pas-inline">95/95 PAS</span></div>
+    </div>
+    <div class="ses done">
+      <div class="ses-top"><span class="ses-name">Transfer Order 0241</span><span class="pill selesai">SELESAI</span><span class="ses-edit"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.1-4.1L16.3 4.7a2.05 2.05 0 0 1 2.9 2.9L8 18.8 4 20z"/><path d="M14.6 6.4l3 3"/></svg></span></div>
+      <div class="ses-meta">TO_0241_EDP.xlsx · 19 Des 2026 · <span class="pas-inline">62/62 PAS</span></div>
+    </div>
+    <div class="ses done">
+      <div class="ses-top"><span class="ses-name">Transfer Order 0239</span><span class="pill selesai">SELESAI</span><span class="ses-edit"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.1-4.1L16.3 4.7a2.05 2.05 0 0 1 2.9 2.9L8 18.8 4 20z"/><path d="M14.6 6.4l3 3"/></svg></span></div>
+      <div class="ses-meta">TO_0239_EDP.xlsx · 17 Des 2026 · <span class="pas-inline">48/48 PAS</span></div>
+    </div>
+    <div class="foothint">Data tersimpan di perangkat · berjalan offline</div>
+  </div>
+  <div class="dock">
+    <div class="btn"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Import File EDP</div>
+    <div class="navbar"><span></span></div>
+  </div>
+<div class="veil">
+  <div class="scrim"></div>
+  <div class="sheet rnsheet">
+    <div class="grab"></div>
+    <div class="sh-head">
+      <div><h3>Ganti Nama</h3><p>Transfer Order 0247 · 95 item</p></div>
+      <div class="iconbtn"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></div>
+    </div>
+    <div class="rnbody">
+      <label>NAMA TRANSFER ORDER</label>
+      <div class="rinput"><span>Transfer Order 0247</span><i class="caret"></i></div>
+      <div class="rhint"><span>19 / 40 karakter</span><span>Contoh: TO 0247 — Gramedia Depok</span></div>
+      <div class="rnote"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".6" fill="currentColor"/></svg><span>Hanya nama yang berubah — item, qty, dan riwayat scan tetap.</span></div>
+    </div>
+    <div class="sh-foot">
+      <div class="btn"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.6l5 5L19.5 7"/></svg>Simpan Nama</div>
+      <div class="navbar"><span></span></div>
+    </div>
+  </div>
+</div>
+</div></div>
+</section></div>
+  <div class="pfoot"><b>Catatan prototipe.</b> Data yang tampil adalah contoh (Transfer Order 0247 · TO_0247_EDP.xlsx · 95 item, 12 PAS · 8 KURANG · 3 LEBIH · 2 TIDAK DI LIST). Layar 08 adalah konfirmasi 2 langkah sebelum order diarsipkan; layar 09 adalah ganti nama per transfer order. Warna badge mengikuti PRD §3.4; aksi utama 48–54 dp; angka memakai tabular figures. Layar kamera memakai mock adegan, bukan foto asli.</div>
+</div>
+<script>
+(function(){
+  var p = new URLSearchParams(location.search), s = p.get('shot');
+  if (!s) return;
+  document.documentElement.classList.add('single');
+  document.querySelectorAll('.shot').forEach(function(el){ if (el.dataset.shot !== s) el.remove(); });
+})();
+</script>
+</body>
+</html>
