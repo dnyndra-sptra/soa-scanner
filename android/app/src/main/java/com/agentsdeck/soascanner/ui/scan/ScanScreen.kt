@@ -183,7 +183,7 @@ fun ScanScreen(
                     Text("Izin kamera diperlukan", color = Soa.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        "Aktifkan kamera untuk scan barcode. Kamu tetap bisa memakai Cari Manual dan Input Qty.",
+                        "Izinkan kamera untuk scan barcode.",
                         color = Color(0xCCFFFFFF), fontSize = 11.5.sp, lineHeight = 16.sp, textAlign = TextAlign.Center
                     )
                     Spacer(Modifier.height(14.dp))
@@ -216,21 +216,9 @@ fun ScanScreen(
                             maxLines = 3, overflow = TextOverflow.Ellipsis
                         )
                     }
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        "Kamu tetap bisa memakai Cari Manual dan Input Qty / Dus di bawah.",
-                        color = Color(0xCCFFFFFF), fontSize = 11.5.sp, textAlign = TextAlign.Center
-                    )
                 }
             } else {
                 ScanFrameOverlay(Modifier.align(Alignment.Center).offset(y = (-4).dp))
-                if (cameraHeight > 330.dp) {
-                    Text(
-                        "Arahkan barcode ke dalam kotak",
-                        color = Color(0xD9FFFFFF), fontSize = 10.5.sp, fontWeight = FontWeight.Medium,
-                        modifier = Modifier.align(Alignment.Center).offset(y = 94.dp)
-                    )
-                }
             }
 
             // top bar
@@ -276,7 +264,7 @@ fun ScanScreen(
                     Dot(if (paused) Soa.Amber else Color(0xFF4ADE80), 6.dp)
                     Spacer(Modifier.width(6.dp))
                     Text(
-                        if (paused) "Kamera dijeda" else "Kamera aktif · Quick +1",
+                        if (paused) "Kamera dijeda" else "Kamera aktif",
                         color = Soa.White, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.2.sp
                     )
                 }
@@ -416,8 +404,6 @@ private fun LastScanCard(state: ScanUiState, onClickItem: (TransferItemEntity) -
     ) {
         if (log == null) {
             Text("Belum ada scan", color = Soa.Ink, fontSize = 17.5.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.3).sp)
-            Spacer(Modifier.height(3.dp))
-            Text("Arahkan kamera ke barcode barang pertama.", color = Soa.Muted, fontSize = 11.sp)
             Spacer(Modifier.height(8.dp))
             Text("0 / ${state.total} PAS", color = Soa.Muted, fontSize = 11.sp)
         } else if (item == null) {
@@ -608,7 +594,7 @@ private fun AutosaveLine(state: ScanUiState) {
         Icon(painterResource(R.drawable.ic_check), null, Modifier.size(12.dp), tint = Soa.Green)
         Spacer(Modifier.width(5.dp))
         Text(
-            "Tersimpan otomatis di perangkat" + if (time != null) " · ${Formats.timeHms(time)}" else "",
+            "Tersimpan" + if (time != null) " · ${Formats.timeHms(time)}" else "",
             color = Soa.Muted, fontSize = 10.sp
         )
     }

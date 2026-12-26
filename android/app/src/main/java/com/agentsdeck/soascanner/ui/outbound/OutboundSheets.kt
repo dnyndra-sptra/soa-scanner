@@ -185,15 +185,6 @@ fun OutboundQtySheet(
                         Text("pcs", color = Soa.Accent, fontSize = 12.5.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 3.dp))
                     }
                 }
-                Spacer(Modifier.height(8.dp))
-                InfoLine(
-                    when {
-                        skuClean.isEmpty() -> "Isi SKU terlebih dahulu."
-                        delta <= 0 -> "Isi qty terlebih dahulu untuk melihat pratinjau."
-                        tab == 0 -> "Dicatat di Riwayat sebagai +$directQty (MANUAL)."
-                        else -> "Dicatat di Riwayat sebagai +$delta ($detail)."
-                    }
-                )
                 Spacer(Modifier.height(14.dp))
                 PrimaryButton(
                     text = if (delta > 0) "Simpan +$delta pcs" else "Simpan",
@@ -254,7 +245,7 @@ fun OutboundHistorySheet(
         scrimColor = Soa.Scrim
     ) {
         Column(Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
-            SheetTop("Riwayat Scan", "$sessionName · ${logs.size} log · terbaru di atas", onDismiss)
+            SheetTop("Riwayat Scan", "$sessionName · ${logs.size} log", onDismiss)
             Spacer(Modifier.height(8.dp))
             if (logs.isEmpty()) {
                 Box(Modifier.fillMaxWidth().padding(vertical = 30.dp), contentAlignment = Alignment.Center) {
@@ -268,12 +259,6 @@ fun OutboundHistorySheet(
                     }
                 }
             }
-            Spacer(Modifier.height(8.dp))
-            Text(
-                "Hapus satu log = qty SKU itu ikut berkurang. Tidak bisa dibatalkan.",
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                color = Soa.Muted, fontSize = 9.5.sp, textAlign = TextAlign.Center
-            )
         }
     }
 }

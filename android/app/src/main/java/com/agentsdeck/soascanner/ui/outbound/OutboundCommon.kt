@@ -46,14 +46,14 @@ fun OutboundLookupToggle(
     ) {
         Column(Modifier.weight(1f)) {
             Text(
-                "Tambahkan Nama Produk Otomatis",
+                "Nama Produk Otomatis",
                 color = if (editable) Soa.Ink else Soa.Muted,
                 fontSize = 12.5.sp, fontWeight = FontWeight.Bold
             )
             Spacer(Modifier.height(2.dp))
             Text(
-                if (enabled) "Aktif · nama diambil dari API SOA Mobile, cache disimpan lokal"
-                else "Nonaktif · nama produk diisi manual di layar Rekap",
+                if (enabled) "Aktif · nama diambil dari API"
+                else "Nonaktif · isi nama manual di Rekap",
                 color = Soa.Muted, fontSize = 9.5.sp, lineHeight = 13.sp
             )
         }
@@ -85,7 +85,7 @@ fun OutboundLookupBanner(message: String, onRetry: () -> Unit, modifier: Modifie
         Icon(painterResource(R.drawable.ic_info), null, Modifier.padding(top = 1.dp).size(14.dp), tint = Soa.Amber)
         Spacer(Modifier.width(7.dp))
         Text(
-            "Lookup otomatis nonaktif sementara (pakai cache/manual)." + if (message.isNotBlank()) " $message" else "",
+            "Nama otomatis nonaktif sementara — pakai cache/manual." + if (message.isNotBlank()) " $message" else "",
             color = Soa.AmberDeep, fontSize = 10.sp, lineHeight = 14.sp, modifier = Modifier.weight(1f)
         )
         Spacer(Modifier.width(4.dp))

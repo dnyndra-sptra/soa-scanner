@@ -56,6 +56,7 @@ import com.agentsdeck.soascanner.R
 import com.agentsdeck.soascanner.data.SessionEntity
 import com.agentsdeck.soascanner.data.SessionSummary
 import com.agentsdeck.soascanner.ui.components.BottomDock
+import com.agentsdeck.soascanner.ui.components.ConfirmActionDialog
 import com.agentsdeck.soascanner.ui.components.Dot
 import com.agentsdeck.soascanner.ui.components.FieldLabel
 import com.agentsdeck.soascanner.ui.components.GroupHeader
@@ -84,6 +85,8 @@ fun HomeScreen(
     val vm: HomeViewModel = viewModel()
     val summaries by vm.summaries.collectAsStateWithLifecycle()
     var renameTarget by remember { mutableStateOf<SessionSummary?>(null) }
+    var deleteTarget by remember { mutableStateOf<SessionSummary?>(null) }
+    var deleteAllOpen by remember { mutableStateOf(false) }
 
     SystemBars(darkStatusIcons = true)
 
@@ -102,7 +105,7 @@ fun HomeScreen(
                         colorFilter = ColorFilter.tint(Soa.Ink)
                     )
                     Box(Modifier.padding(horizontal = 10.dp).size(1.dp, 22.dp).background(Soa.Line))
-                    Text("Recek Transfer Order", color = Soa.Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.2).sp)
+                    Text("Recek EDP", color = Soa.Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.2).sp)
                     Spacer(Modifier.weight(1f))
                     IconBtn(R.drawable.ic_sliders, "Pengaturan", onSettings, size = 48.dp, tint = Soa.Ink2)
                 }
@@ -134,6 +137,7 @@ fun HomeScreen(
                         summary = summary,
                         onClick = { onOpenSession(summary) },
                         onRename = { renameTarget = summary },
+                        onDelete = { deleteTarget = summary },
                         modifier = Modifier.padding(bottom = 8.dp)
                     )
                 }
@@ -145,13 +149,21 @@ fun HomeScreen(
                         summary = summary,
                         onClick = { onOpenSession(summary) },
                         onRename = { renameTarget = summary },
+                        onDelete = { deleteTarget = summary },
                         modifier = Modifier.padding(bottom = 8.dp)
                     )
                 }
             }
-            item {
-                Box(Modifier.fillMaxWidth().padding(vertical = 14.dp), contentAlignment = Alignment.Center) {
-                    Text("Data tersimpan di perangkat · berjalan offline", color = Soa.Muted, fontSize = 10.5.sp)
+            if (summaries.isNotEmpty()) {
+                item {
+                    Box(Modifier.fillMaxWidth().padding(vertical = 10.dp), contentAlignment = Alignment.Center) {
+                        Text(
+                            "Hapus semua order",
+                            color = Soa.Red, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { deleteAllOpen = true }
+                                .padding(horizontal = 12.dp, vertical = 8.dp)
+                        )
+                    }
                 }
             }
         }
@@ -179,6 +191,37 @@ fun HomeScreen(
             }
         )
     }
+
+    val del = deleteTarget
+    if (del != null) {
+        ConfirmActionDialog(
+            title = "Hapus transfer order?",
+            message = "\"${del.session.nama}\" beserta ${del.total} item dan riwayat scan-nya akan dihapus permanen.",
+            confirmText = "Hapus",
+            danger = true,
+            onDismiss = { deleteTarget = null },
+            onConfirm = {
+                vm.delete(del.session.id)
+                deleteTarget = null
+                Toast.makeText(context, "Transfer order dihapus", Toast.LENGTH_SHORT).show()
+            }
+        )
+    }
+
+    if (deleteAllOpen) {
+        ConfirmActionDialog(
+            title = "Hapus semua order?",
+            message = "Semua ${summaries.size} order Recek EDP beserta item dan riwayat scan-nya akan dihapus permanen.",
+            confirmText = "Hapus Semua",
+            danger = true,
+            onDismiss = { deleteAllOpen = false },
+            onConfirm = {
+                deleteAllOpen = false
+                vm.deleteAll()
+                Toast.makeText(context, "Semua order dihapus", Toast.LENGTH_SHORT).show()
+            }
+        )
+    }
 }
 
 @Composable
@@ -189,10 +232,10 @@ private fun EmptyHomeCard() {
             .border(1.dp, Soa.Line, RoundedCornerShape(13.dp))
             .padding(horizontal = 16.dp, vertical = 20.dp)
     ) {
-        Text("Belum ada transfer order", color = Soa.Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        Text("Belum ada order", color = Soa.Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(4.dp))
         Text(
-            "Tap Import File EDP untuk membuat order dari file Excel (.xlsx), CSV, atau Word (.docx).",
+            "Import file EDP (.xlsx, .csv, .docx) untuk mulai.",
             color = Soa.Muted, fontSize = 12.sp, lineHeight = 17.sp
         )
     }
@@ -203,6 +246,7 @@ private fun SessionCard(
     summary: SessionSummary,
     onClick: () -> Unit,
     onRename: () -> Unit,
+    onDelete: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val s = summary.session
@@ -243,6 +287,15 @@ private fun SessionCard(
                     contentDescription = "Ganti nama transfer order",
                     modifier = Modifier.size(16.dp),
                     tint = Soa.Muted
+                )
+            }
+            Box(
+                Modifier.size(34.dp).clip(RoundedCornerShape(8.dp)).clickable(onClick = onDelete),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    painterResource(R.drawable.ic_trash), "Hapus transfer order",
+                    modifier = Modifier.size(16.dp), tint = Soa.Muted
                 )
             }
         }
@@ -338,7 +391,7 @@ private fun RenameSheet(
         scrimColor = Soa.Scrim
     ) {
         Column(Modifier.fillMaxWidth().padding(bottom = 14.dp)) {
-            SheetTop("Ganti Nama", "${session.nama} · ${summary.total} item", onDismiss)
+            SheetTop("Ganti Nama", "${summary.total} item", onDismiss)
             Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
                 Spacer(Modifier.height(8.dp))
                 FieldLabel("Nama Transfer Order")
@@ -368,13 +421,6 @@ private fun RenameSheet(
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                     keyboardActions = KeyboardActions(onDone = { if (name.isNotBlank()) onSave(name.trim()) })
                 )
-                Spacer(Modifier.height(6.dp))
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text("${name.length} / 40 karakter", color = Soa.Muted, fontSize = 9.5.sp, modifier = Modifier.weight(1f))
-                    Text("Contoh: TO 0247 — Gramedia Depok", color = Soa.Muted, fontSize = 9.5.sp)
-                }
-                Spacer(Modifier.height(12.dp))
-                InfoLine("Hanya nama yang berubah — item, qty, dan riwayat scan tetap.")
                 Spacer(Modifier.height(14.dp))
                 PrimaryButton(
                     text = "Simpan Nama",

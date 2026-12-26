@@ -383,13 +383,6 @@ private fun UnknownLogsList(state: RekapUiState, readOnly: Boolean, onDelete: (L
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 8.dp),
         verticalArrangement = Arrangement.spacedBy(7.dp)
     ) {
-        item {
-            Text(
-                "Scan yang tidak ada di list EDP. Qty-nya tidak masuk ke target.",
-                color = Soa.Muted, fontSize = 10.5.sp, lineHeight = 15.sp,
-                modifier = Modifier.padding(horizontal = 2.dp, vertical = 2.dp)
-            )
-        }
         items(state.unknownLogs, key = { it.id }) { log ->
             Row(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(11.dp)).background(Soa.White)
@@ -478,8 +471,6 @@ private fun ItemDetailSheet(
                         unfocusedContainerColor = Soa.White
                     )
                 )
-                Spacer(Modifier.height(4.dp))
-                Text("${note.length} / 200 karakter", color = Soa.Muted, fontSize = 9.5.sp)
                 Spacer(Modifier.height(10.dp))
                 Row(
                     Modifier.fillMaxWidth().clickable { checked = !checked }.padding(vertical = 4.dp),
@@ -545,9 +536,9 @@ private fun FinishDialog(state: RekapUiState, onDismiss: () -> Unit, onConfirm: 
             Spacer(Modifier.height(11.dp))
             val selisih = state.kurang + state.lebih
             val message = if (selisih > 0 || state.belum > 0) {
-                "Masih ada $selisih item berselisih dan ${state.belum} item belum di-scan. Order yang selesai tetap bisa dibuka kembali dari arsip."
+                "Masih ada $selisih item berselisih dan ${state.belum} item belum di-scan."
             } else {
-                "Semua item sudah PAS. Order akan diarsipkan dan tetap bisa dibuka kembali dari Beranda."
+                "Semua item sudah PAS."
             }
             InfoLine(message)
             Box(Modifier.padding(top = 12.dp).fillMaxWidth().height(1.dp).background(Soa.LineSoft))

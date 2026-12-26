@@ -187,7 +187,7 @@ fun OutboundScanScreen(
                     Text("Izin kamera diperlukan", color = Soa.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        "Aktifkan kamera untuk scan barcode. Kamu tetap bisa memakai Input SKU dan Input Qty.",
+                        "Izinkan kamera untuk scan barcode.",
                         color = Color(0xCCFFFFFF), fontSize = 11.5.sp, lineHeight = 16.sp, textAlign = TextAlign.Center
                     )
                     Spacer(Modifier.height(14.dp))
@@ -218,21 +218,9 @@ fun OutboundScanScreen(
                             maxLines = 3, overflow = TextOverflow.Ellipsis
                         )
                     }
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        "Kamu tetap bisa memakai Input SKU dan Input Qty / Dus di bawah.",
-                        color = Color(0xCCFFFFFF), fontSize = 11.5.sp, textAlign = TextAlign.Center
-                    )
                 }
             } else {
                 ScanFrameOverlay(Modifier.align(Alignment.Center).offset(y = (-4).dp))
-                if (cameraHeight > 330.dp) {
-                    Text(
-                        "Arahkan barcode ke dalam kotak",
-                        color = Color(0xD9FFFFFF), fontSize = 10.5.sp, fontWeight = FontWeight.Medium,
-                        modifier = Modifier.align(Alignment.Center).offset(y = 94.dp)
-                    )
-                }
             }
 
             // top bar
@@ -249,7 +237,7 @@ fun OutboundScanScreen(
                             letterSpacing = (-0.15).sp, maxLines = 1, overflow = TextOverflow.Ellipsis
                         )
                         Text(
-                            "Transfer Order · ${state.totalQty} pcs · ${state.uniqueSku} SKU",
+                            "${state.totalQty} pcs · ${state.uniqueSku} SKU",
                             color = Color(0xB3FFFFFF), fontSize = 10.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
                         )
                     }
@@ -281,7 +269,7 @@ fun OutboundScanScreen(
                     Dot(if (paused) Soa.Amber else Color(0xFF4ADE80), 6.dp)
                     Spacer(Modifier.width(6.dp))
                     Text(
-                        if (paused) "Kamera dijeda" else "Kamera aktif · Quick +1",
+                        if (paused) "Kamera dijeda" else "Kamera aktif",
                         color = Soa.White, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.2.sp
                     )
                 }
@@ -455,8 +443,6 @@ private fun OutboundLastScanCard(state: OutboundScanUiState, onTap: (OutboundLog
     ) {
         if (log == null) {
             Text("Belum ada scan", color = Soa.Ink, fontSize = 17.5.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.3).sp)
-            Spacer(Modifier.height(3.dp))
-            Text("Arahkan kamera ke barcode barang yang dikirim ke EDP.", color = Soa.Muted, fontSize = 11.sp)
             Spacer(Modifier.height(8.dp))
             Text("0 pcs · 0 SKU", color = Soa.Muted, fontSize = 11.sp)
         } else {
@@ -477,8 +463,8 @@ private fun OutboundLastScanCard(state: OutboundScanUiState, onTap: (OutboundLog
                 )
             } else {
                 Text(
-                    if (state.lookupDegraded) "Nama belum ada — isi manual di Rekap"
-                    else "Mencari nama produk…",
+                    if (state.lookupDegraded) "Nama belum ada"
+                    else "Mencari nama…",
                     color = Soa.Muted, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, fontStyle = FontStyle.Italic
                 )
             }
@@ -497,11 +483,6 @@ private fun OutboundLastScanCard(state: OutboundScanUiState, onTap: (OutboundLog
                 Text(
                     modeLabel, modifier = Modifier.padding(bottom = 5.dp),
                     color = Soa.Muted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold
-                )
-                Spacer(Modifier.weight(1f))
-                Text(
-                    "Ketuk untuk ubah qty", modifier = Modifier.padding(bottom = 5.dp),
-                    color = Soa.Faint, fontSize = 9.5.sp
                 )
             }
         }
@@ -601,7 +582,7 @@ private fun OutboundAutosaveLine(time: Long?) {
         Icon(painterResource(R.drawable.ic_check), null, Modifier.size(12.dp), tint = Soa.Green)
         Spacer(Modifier.width(5.dp))
         Text(
-            "Tersimpan otomatis di perangkat" + if (time != null) " · ${Formats.timeHms(time)}" else "",
+            "Tersimpan" + if (time != null) " · ${Formats.timeHms(time)}" else "",
             color = Soa.Muted, fontSize = 10.sp
         )
     }

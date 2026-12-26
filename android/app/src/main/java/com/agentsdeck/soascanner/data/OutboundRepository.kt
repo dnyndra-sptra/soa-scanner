@@ -156,6 +156,16 @@ class OutboundRepository(private val db: AppDatabase) {
         }
     }
 
+    suspend fun deleteSession(id: Long) = db.withTransaction {
+        logDao.clear(id)
+        sessionDao.deleteById(id)
+    }
+
+    /** Kosongkan semua sesi Transfer Order (cache nama produk tetap). */
+    suspend fun clearSessions() = db.withTransaction {
+        sessionDao.deleteAll()
+    }
+
     suspend fun deleteAll(clearCache: Boolean = true) = db.withTransaction {
         sessionDao.deleteAll()
         if (clearCache) cacheDao.clear()

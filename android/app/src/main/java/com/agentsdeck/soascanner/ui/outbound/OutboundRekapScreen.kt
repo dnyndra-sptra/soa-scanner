@@ -160,7 +160,7 @@ fun OutboundRekapScreen(
                 Text("Belum ada data scan", color = Soa.Ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    "Kembali ke layar scan dan mulai scan barang yang dikirim ke EDP. Rekap per SKU muncul otomatis di sini.",
+                    "Belum ada scan di sesi ini.",
                     color = Soa.Muted, fontSize = 11.5.sp, lineHeight = 16.5.sp
                 )
                 Spacer(Modifier.height(16.dp))
@@ -198,7 +198,7 @@ fun OutboundRekapScreen(
                         Modifier.fillMaxWidth().padding(top = 4.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        SectionLabel("Rekap per SKU", right = "urut SKU · ${state.rows.size} baris")
+                        SectionLabel("Rekap per SKU", right = "${state.rows.size} SKU")
                     }
                 }
                 itemsIndexedCompat(state.rows) { index, row ->
@@ -208,11 +208,6 @@ fun OutboundRekapScreen(
                         readOnly = readOnly,
                         onClick = { if (!readOnly) editTarget = row }
                     )
-                }
-                item {
-                    Spacer(Modifier.height(2.dp))
-                    InfoLine("Total dihitung otomatis: SUM(qty) per SKU + jumlah transaksi. Ketuk baris untuk mengisi atau mengubah nama produk.")
-                    Spacer(Modifier.height(4.dp))
                 }
             }
 
@@ -254,14 +249,14 @@ fun OutboundRekapScreen(
     if (target != null && session != null) {
         TextInputSheet(
             title = "Nama Produk",
-            subtitle = "SKU ${target.skuId} · ${target.totalQty} pcs · ${target.jumlahTransaksi}× scan",
+            subtitle = "SKU ${target.skuId} · ${target.totalQty} pcs",
             label = "Nama Produk",
             initial = target.namaProduk.takeIf { it != "-" } ?: "",
             placeholder = "Contoh: LAUT BERCERITA CET. KE-100",
-            helper = "Maks. 120 karakter",
+            helper = null,
             maxChars = 120,
             saveLabel = "Simpan Nama",
-            infoText = "Nama berlaku untuk semua baris SKU ${target.skuId} di sesi ini.",
+            infoText = null,
             onDismiss = { editTarget = null },
             onSave = { name ->
                 vm.updateSkuName(target.skuId, name)
@@ -479,7 +474,6 @@ private fun OutboundFinishDialog(
                 DialogStat("BELUM BERNAMA", state.missingNames, if (state.missingNames > 0) Soa.Amber else Soa.Muted, Modifier.weight(1.2f))
             }
             Spacer(Modifier.height(11.dp))
-            InfoLine("Sesi akan masuk arsip Selesai di daftar Transfer Order. Masih bisa dibuka kembali dan diexport ulang kapan saja.")
             if (state.missingNames > 0) {
                 Spacer(Modifier.height(6.dp))
                 InfoLine(
@@ -529,7 +523,7 @@ private fun OutboundExportSheet(
         scrimColor = Soa.Scrim
     ) {
         Column(Modifier.fillMaxWidth().padding(bottom = 14.dp)) {
-            SheetTop("Export Rekap", "$rows SKU · $totalQty pcs · pilih format", onDismiss)
+            SheetTop("Export Rekap", "$rows SKU · $totalQty pcs", onDismiss)
             Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
                 Spacer(Modifier.height(8.dp))
                 FieldLabel("Format")
@@ -552,19 +546,7 @@ private fun OutboundExportSheet(
                     Text("${format.label} (.${format.ext})", color = Soa.Ink, fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(3.dp))
                     Text(format.note, color = Soa.Muted, fontSize = 10.sp, lineHeight = 14.sp)
-                    Spacer(Modifier.height(3.dp))
-                    Text(
-                        when (format) {
-                            ExportFormat.XLSX -> "Isi: sheet \"Rekap\" (NO, SKU, NAMA, TOTAL QTY, TRANSAKSI) + sheet \"Log Detail\"."
-                            ExportFormat.DOCX -> "Isi: tabel Rekap per SKU + halaman Log Detail."
-                            ExportFormat.PPTX -> "Isi: slide judul + slide tabel (maks. 13 baris per slide)."
-                            ExportFormat.PDF -> "Isi: Rekap per SKU + Log Detail, header tabel berulang tiap halaman."
-                        },
-                        color = Soa.Muted, fontSize = 10.sp, lineHeight = 14.sp
-                    )
                 }
-                Spacer(Modifier.height(9.dp))
-                InfoLine("Simpan ke File memakai pemilih dokumen Android. Bagikan membuka menu share (WhatsApp, email, Drive, dll).")
                 Spacer(Modifier.height(13.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlineButton(

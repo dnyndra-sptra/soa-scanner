@@ -1,5 +1,16 @@
 # Riwayat Versi
 
+## 1.2.0 — 26 Desember 2026
+
+- **Penamaan modul:** **Recek Transfer Order → Recek EDP** (aplikasi tetap **SOA Scanner**, modul 2 tetap **Transfer Order**).
+- **Hapus per project/modul:**
+  - Recek EDP: ikon hapus di tiap baris order → dialog konfirmasi (item, catatan, ceklis, riwayat scan ikut terhapus); **Hapus semua order** di bawah daftar.
+  - Transfer Order: ikon hapus di tiap baris sesi → dialog konfirmasi (log scan sesi ikut terhapus, cache nama produk tetap); **Hapus semua sesi** di bawah daftar.
+  - Pengaturan → Hapus semua data order tetap ada (menghapus semua modul + cache) dengan konfirmasi 2 langkah.
+- **Tampilan lebih bersih & profesional:** teks penjelasan panjang dihapus/dipersingkat di layar awal (kartu modul jadi ringkas: ikon + nama + 1 baris), header, layar scan, rekap, sheet export/riwayat, pengaturan, dan dialog; footer "Berjalan offline · data tersimpan di perangkat", bullet fitur, badge "Tanpa login & captcha", dan keterangan "Tersimpan otomatis di perangkat" diganti status singkat "Tersimpan".
+- **Tes:** 53 → 55 (tambah tes hapus satu order/sesi & hapus semua sesi tanpa menghapus cache).
+
+
 ## 1.1.2 — 26 Desember 2026
 
 - **Export Transfer Order (Excel, Word, PowerPoint, PDF):** kolom **JUMLAH TRANSAKSI** dihapus dari tabel rekap — kolom tinggal **NO, SKU ID, NAMA PRODUK, TOTAL QTY**; lebar kolom NAMA PRODUK ditambah. Ringkasan teks & layar Rekap tidak berubah.

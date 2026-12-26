@@ -142,4 +142,25 @@ class TransferRepositoryTest {
         assertEquals("Transfer Order 0247", repo.suggestOrderName("TO_0247_EDP.xlsx"))
         assertEquals("Transfer Order 0001", repo.suggestOrderName("edp.xlsx"))
     }
+
+    @Test
+    fun delete_session_removes_items_and_logs_only_for_that_order() = runBlocking {
+        val a = repo.createSession("A", "a.xlsx", listOf(NewItem(1, "111", "P1", 2)))
+        val b = repo.createSession("B", "b.xlsx", listOf(NewItem(1, "222", "P2", 1)))
+        repo.recordScan(a, "111")
+        repo.recordScan(a, "999")
+        repo.recordScan(b, "222")
+
+        repo.deleteSession(a)
+        assertNull(repo.getSession(a))
+        assertTrue(repo.observeItems(a).first().isEmpty())
+        assertTrue(repo.observeLogs(a).first().isEmpty())
+        assertNotNull(repo.getSession(b))
+        assertEquals(1, repo.observeItems(b).first().size)
+        assertEquals(1, repo.observeLogs(b).first().size)
+
+        repo.deleteSession(b)
+        assertTrue(repo.observeSummaries().first().isEmpty())
+        assertTrue(db.itemDao().observeBySession(b).first().isEmpty())
+    }
 }

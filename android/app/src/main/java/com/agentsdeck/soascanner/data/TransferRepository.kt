@@ -211,5 +211,12 @@ class TransferRepository(private val db: AppDatabase) {
         true
     }
 
+    /** Hapus satu order beserta item & riwayat scan-nya. */
+    suspend fun deleteSession(id: Long) = db.withTransaction {
+        logDao.clear(id)
+        itemDao.deleteBySession(id)
+        sessionDao.deleteById(id)
+    }
+
     suspend fun deleteAllSessions() = sessionDao.deleteAll()
 }

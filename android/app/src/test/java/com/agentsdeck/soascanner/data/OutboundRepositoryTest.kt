@@ -175,4 +175,24 @@ class OutboundRepositoryTest {
         val c = repo.addManualQty(sid, "101", 3, InputMode.MANUAL, null)!!
         assertTrue(c.isNewSku)
     }
+
+    @Test
+    fun delete_session_removes_only_that_session_and_clear_keeps_cache() = runBlocking {
+        val a = repo.createSession("Sesi A", true, now = 1)
+        val b = repo.createSession("Sesi B", true, now = 2)
+        repo.recordScan(a, "100", now = 10)
+        repo.recordScan(b, "200", now = 11)
+        db.productCacheDao().upsert(ProductCacheEntity("100", "NAMA", ProductCacheEntity.SOURCE_API, 1))
+
+        repo.deleteSession(a)
+        assertNull(repo.getSession(a))
+        assertTrue(repo.getLogs(a).isEmpty())
+        assertTrue(repo.getPivot(a).isEmpty())
+        assertNotNull(repo.getSession(b))
+        assertEquals(1, repo.getPivot(b).size)
+
+        repo.clearSessions()
+        assertTrue(repo.observeSummaries().first().isEmpty())
+        assertEquals("NAMA", db.productCacheDao().get("100")?.namaProduk)
+    }
 }

@@ -44,6 +44,9 @@ interface SessionDao {
 
     @Query("DELETE FROM sessions")
     suspend fun deleteAll()
+
+    @Query("DELETE FROM sessions WHERE id = :id")
+    suspend fun deleteById(id: Long)
 }
 
 @Dao
@@ -77,6 +80,9 @@ interface ItemDao {
 
     @Query("SELECT nama_produk FROM transfer_items WHERE sku_id = :sku COLLATE NOCASE AND TRIM(nama_produk) != '' ORDER BY id DESC LIMIT 1")
     suspend fun findNameBySku(sku: String): String?
+
+    @Query("DELETE FROM transfer_items WHERE session_id = :sessionId")
+    suspend fun deleteBySession(sessionId: Long)
 }
 
 @Dao

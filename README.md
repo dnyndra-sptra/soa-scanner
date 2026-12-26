@@ -2,10 +2,10 @@
 
 **Aplikasi Android untuk operator toko** — dua modul dalam satu aplikasi:
 
-1. **Recek Transfer Order** — cocokkan hasil scan dengan file EDP (`.xlsx`, `.csv`, `.docx`) dan ceklis kertas *continuous form*.
+1. **Recek EDP** — cocokkan hasil scan dengan file EDP (`.xlsx`, `.csv`, `.docx`) dan ceklis kertas *continuous form*.
 2. **Transfer Order** — scan barang yang dikirim ke EDP tanpa file EDP, qty digabung otomatis per SKU (*auto-pivot*), nama produk dilengkapi otomatis dari API SOA Mobile, lalu diexport ke Excel, Word, PowerPoint, atau PDF.
 
-Tanpa login, tanpa server sendiri; semua data tersimpan di SQLite lokal (Room). Layar awal menampilkan pilihan modul — **Recek Transfer Order** tetap sama seperti sebelumnya.
+Tanpa login, tanpa server sendiri; semua data tersimpan di SQLite lokal (Room). Layar awal menampilkan pilihan modul — **Recek EDP** tetap sama seperti sebelumnya.
 
 | Layar awal — pilih modul | Transfer Order — sesi |
 | :---: | :---: |
@@ -15,13 +15,13 @@ Tanpa login, tanpa server sendiri; semua data tersimpan di SQLite lokal (Room). 
 | :---: | :---: |
 | ![Rekap Transfer Order](docs/screenshots/outbound-rekap.png) | ![Scan Transfer Order](docs/screenshots/outbound-scan.png) |
 
-| Recek Transfer Order — beranda | Rekap Recek Transfer Order |
+| Recek EDP — beranda | Rekap Recek EDP |
 | :---: | :---: |
 | ![Beranda Recek](docs/screenshots/app-home.png) | ![Rekap Recek](docs/screenshots/app-rekap.png) |
 
 > Tangkapan layar adalah render aplikasi Android asli lewat Robolectric. Di layar scan, area kamera tidak bisa dirender di test runner (di HP kamera aktif normal). Tangkapan prototipe web lama: [`docs/screenshots/prototype-all.png`](docs/screenshots/prototype-all.png).
 
-**Unduh:** [GitHub Releases — latest](https://github.com/dnyndra-sptra/soa-scanner/releases/latest) · `SOAScanner-1.1.2.apk` · ± 32 MB · Android 8.0+
+**Unduh:** [GitHub Releases — latest](https://github.com/dnyndra-sptra/soa-scanner/releases/latest) · `SOAScanner-1.2.0.apk` · ± 32 MB · Android 8.0+
 
 ---
 
@@ -29,7 +29,7 @@ Tanpa login, tanpa server sendiri; semua data tersimpan di SQLite lokal (Room). 
 
 1. [Fitur](#1-fitur)
 2. [Pasang di HP](#2-pasang-di-hp)
-3. [Modul Recek Transfer Order](#3-modul-recek-transfer-order)
+3. [Modul Recek EDP](#3-modul-recek-edp)
 4. [Modul Transfer Order](#4-modul-transfer-order)
 5. [Data & privasi](#5-data--privasi)
 6. [Struktur proyek](#6-struktur-proyek)
@@ -44,14 +44,18 @@ Tanpa login, tanpa server sendiri; semua data tersimpan di SQLite lokal (Room). 
 ## 1. Fitur
 
 **Layar awal (pilih modul)**
-- Logo Gramedia + judul **SOA Scanner**, tanpa login. Dua kartu modul: **Recek Transfer Order** dan **Transfer Order**.
+- Logo Gramedia + judul **SOA Scanner**, tanpa login. Dua kartu modul: **Recek EDP** dan **Transfer Order**.
 - Ikon pengaturan di kanan atas: debounce scanner, bunyi & getar, layar tetap menyala, konfigurasi Lookup Produk, reset order aktif, hapus semua data.
 
-**Modul Recek Transfer Order (lama — alur tetap sama)**
+**Layar awal (ringkas)**
+- Dua kartu modul: **Recek EDP** dan **Transfer Order** — ikon, satu baris keterangan, panah. Tanpa teks panjang.
+
+**Modul Recek EDP (alur Recek tetap sama)**
 - Import file EDP `.xlsx`, `.csv`, `.docx` (tabel pertama) lewat pemilih file Android; deteksi otomatis header & kolom (alias Indonesia/Inggris) + pratinjau 3–5 baris + koreksi manual.
 - Normalisasi: `sku_id` selalu String (nol depan aman, akhiran `.0` Excel dibuang, notasi ilmiah diubah); QTY negatif (`-1`) dibaca positif; baris footer/kosong dilewati; `no_urut` otomatis 1..N bila kolom `NO` tidak ada.
 - Scan continuous CameraX + ML Kit *bundled* (offline), quick +1, debounce barcode, tap-to-focus, senter, jeda kamera; cari manual, input qty / mode dus, undo sticky, riwayat scan.
 - Rekap urut kertas EDP, filter status, catatan, ceklis kertas, bagikan ringkasan teks, tandai selesai/arsip, buka kembali, ganti nama order.
+- **Hapus order:** ikon tempat sampah di setiap baris order (dengan konfirmasi) + **Hapus semua order** di bawah daftar.
 
 **Modul Transfer Order (baru di 1.1.0)**
 - Buat sesi (judul opsional, default tanggal & jam) + toggle **Tambahkan Nama Produk Otomatis** (default ON, bisa diubah kapan saja di form sesi, layar Scan, dan Rekap).
@@ -61,23 +65,24 @@ Tanpa login, tanpa server sendiri; semua data tersimpan di SQLite lokal (Room). 
 - Edit/isi nama produk manual per SKU di layar Rekap.
 - **Export 4 format**: `.xlsx` (sheet `Rekap` + `Log Detail`), `.docx`, `.pptx` (paginasi otomatis), `.pdf` (paginasi otomatis + header tabel berulang). Bisa **Simpan ke File** (pemilih dokumen Android) atau **Bagikan** (share sheet via `FileProvider`).
 - Bagikan ringkasan teks (WhatsApp/email), tandai sesi selesai → arsip Selesai, buka kembali.
+- **Hapus sesi:** ikon tempat sampah di setiap baris sesi (dengan konfirmasi) + **Hapus semua sesi** di bawah daftar (cache nama produk tetap).
 
 ---
 
 ## 2. Pasang di HP
 
-1. Buka halaman [Releases](https://github.com/dnyndra-sptra/soa-scanner/releases/latest), unduh `SOAScanner-1.1.2.apk`.
+1. Buka halaman [Releases](https://github.com/dnyndra-sptra/soa-scanner/releases/latest), unduh `SOAScanner-1.2.0.apk`.
 2. Buka file APK, izinkan **Instal aplikasi tidak dikenal** untuk Chrome / File Manager bila diminta.
 3. Buka **SOA Scanner**, izinkan **kamera** saat diminta. Kalau ditolak, scanner otomatis memakai mode manual (input SKU + qty) — tidak crash.
 4. Pilih modul di layar awal. Untuk Transfer Order: **Buat Sesi Baru** → **Mulai Scan** → scan → **Rekap** → **Export**.
 
-Update versi cukup memasang APK baru di atas aplikasi lama (keystore sama, data tetap tersimpan). Update 1.0.x → 1.1.x menjalankan migrasi Room 1 → 2 otomatis; order Recek Transfer Order lama tetap utuh. Butuh **Android 8.0 (API 26)** atau lebih baru.
+Update versi cukup memasang APK baru di atas aplikasi lama (keystore sama, data tetap tersimpan). Update 1.0.x → 1.1.x menjalankan migrasi Room 1 → 2 otomatis; order Recek EDP lama tetap utuh. Butuh **Android 8.0 (API 26)** atau lebih baru.
 
 Izin di APK: `CAMERA`, `VIBRATE` (plus `INTERNET`/`ACCESS_NETWORK_STATE` bawaan library ML Kit). Izin internet dipakai juga untuk lookup nama produk; aplikasi tidak punya akun/server sendiri dan tidak mengirim data order ke mana pun selain query SKU ke API lookup.
 
 ---
 
-## 3. Modul Recek Transfer Order
+## 3. Modul Recek EDP
 
 Alias header file EDP yang dikenali (dinormalkan: huruf kecil, spasi & simbol diabaikan):
 
@@ -148,7 +153,7 @@ ORDER BY sku_id ASC
 
 - **Saat SKU masuk** (scan atau input manual): cek `product_cache` dulu.
   - cache ada → log memakai nama cache, status `CACHED`, tidak ada panggilan API.
-  - cache belum ada → log memakai nama dari log sebelumnya / riwayat *Recek Transfer Order* (jika ada) dengan status `FALLBACK`, lalu SKU masuk antrean lookup **async** (scan tidak pernah menunggu).
+  - cache belum ada → log memakai nama dari log sebelumnya / riwayat *Recek EDP* (jika ada) dengan status `FALLBACK`, lalu SKU masuk antrean lookup **async** (scan tidak pernah menunggu).
 - **Antrean** (`OutboundScanViewModel`): dedupe per SKU per sesi, satu worker berurutan, jeda 250 ms antar request agar tidak membanjiri server. Saat layar Scan dibuka lagi, SKU yang masih `FALLBACK`/`OFF` tanpa nama otomatis di-lookup ulang.
 - **Sukses** → nama disimpan ke `product_cache` (`source = "API"`) dan semua log `FALLBACK`/`OFF` untuk SKU itu di sesi diperbarui → status `API_OK`.
 - **Gagal** (timeout/IOException/HTTP 5xx) → banner non-blocking *"Lookup otomatis nonaktif sementara (pakai cache/manual)"* + tombol **Coba lagi**; antrean berhenti sementara 20 detik. **401/403** → banner sama, jeda 60 detik. Scan & export tetap jalan.
@@ -179,7 +184,7 @@ Nama file: `rekap_<judul-disanitasi>_<yyyyMMdd_HHmm>.<ext>`. Kolom `MODE` = `SCA
 
 ### Skema Room (v2) & migrasi
 
-Tabel baru — terpisah dari tabel Recek Transfer Order:
+Tabel baru — terpisah dari tabel Recek EDP:
 
 - `outbound_sessions`: `id`, `judul`, `auto_lookup_enabled` (Boolean), `tanggal_buat`, `status` (`AKTIF`/`SELESAI`).
 - `outbound_logs`: `id`, `session_id` (FK CASCADE), `sku_id` (indexed), `nama_produk` (nullable), `lookup_status`, `qty`, `input_mode`, `multiplier_detail`, `timestamp`; index `(session_id)` dan `(sku_id)`.
@@ -194,7 +199,7 @@ Tabel baru — terpisah dari tabel Recek Transfer Order:
 - **Lokal sepenuhnya** untuk data transaksi: database Room (`soa_scanner.db`) di penyimpanan internal aplikasi; `allowBackup="false"`.
 - Tabel Recek: `sessions`, `transfer_items`, `scan_logs`. Tabel Transfer Order: lihat bagian 4.
 - Tidak ada login, akun, atau telemetri buatan aplikasi. Satu-satunya panggilan jaringan adalah lookup nama produk: mengirim `StoreNumber`, `Entity`, dan SKU yang di-scan ke endpoint API yang dikonfigurasi di Pengaturan (dapat dimatikan lewat toggle atau dengan mengganti endpoint).
-- **Pengaturan → Hapus semua data order** membersihkan kedua modul sekaligus (order Recek, sesi/log Transfer Order, dan `product_cache`) dengan konfirmasi 2 langkah. **Reset order aktif** hanya untuk order Recek Transfer Order.
+- **Pengaturan → Hapus semua data order** membersihkan kedua modul sekaligus (order Recek, sesi/log Transfer Order, dan `product_cache`) dengan konfirmasi 2 langkah. **Reset order aktif** hanya untuk order Recek EDP.
 
 ---
 
@@ -218,7 +223,7 @@ Tabel baru — terpisah dari tabel Recek Transfer Order:
 │       │   ├── MainActivity.kt
 │       │   └── SoaApp.kt           Application + container manual (DB, repo, settings, lookup client)
 │       ├── main/res/               Ikon vektor, font Inter, logo & launcher icon, xml/file_paths.xml
-│       └── test/                   53 tes JVM (JUnit, Robolectric, smoke test Compose)
+│       └── test/                   55 tes JVM (JUnit, Robolectric, smoke test Compose)
 ├── prototype/                      Prototipe web (generator Python → satu file HTML)
 ├── docs/
 │   ├── PRD-SOA-Scanner-Android-v3.md
@@ -269,18 +274,18 @@ EOF
 
 ## 8. Uji otomatis
 
-53 tes JVM lulus tanpa perangkat/emulator:
+55 tes JVM lulus tanpa perangkat/emulator:
 
 | Berkas | Tes | Cakupan |
 | :--- | :---: | :--- |
 | `importer/EdpParserTest` | 12 | CSV/XLSX/DOCX, deteksi header, alias kolom, SKU nol depan, QTY negatif → positif, footer & baris kosong, pratinjau |
-| `data/TransferRepositoryTest` | 5 | Recek: quick +1, duplikat SKU, mode dus + undo + hapus log, catatan/ceklis/rename/selesai/reset/hapus semua |
+| `data/TransferRepositoryTest` | 6 | Recek: quick +1, duplikat SKU, mode dus + undo + hapus log, catatan/ceklis/rename/selesai/reset/hapus semua, hapus satu order (item & log ikut) |
 | `ui/scan/BarcodeDebouncerTest` | 6 | Scan pertama (jam kecil), barcode ditahan di depan kamera tidak dihitung ulang (regresi), muncul lagi setelah barcode hilang, kemunculan cepat ditolak, beberapa barcode satu frame, `clear()` |
 | `util/SummaryBuilderTest` | 1 | Format ringkasan selisih Recek |
 | `util/SkuNormalizerTest` | 4 | Trim, nol depan, akhiran `.0`, apostrof Excel, SKU non-numerik, qty negatif |
 | `util/OutboundTextTest` | 1 | Ringkasan teks Transfer Order |
 | `lookup/ProductLookupTest` | 8 | Parser respons API (exact match item ID/barcode, hasil tunggal, ambigu, 404/401/403/5xx, JSON rusak), payload & URL client via transport stub |
-| `data/OutboundRepositoryTest` | 7 | Auto-pivot (SUM + count, urut SKU), cache → CACHED, fallback riwayat Recek, `applyLookup` → API_OK + cache, toggle OFF/ON, manual/mode dus/undo/hapus log, edit nama, selesai, deleteAll |
+| `data/OutboundRepositoryTest` | 8 | Auto-pivot (SUM + count, urut SKU), cache → CACHED, fallback riwayat Recek, `applyLookup` → API_OK + cache, toggle OFF/ON, manual/mode dus/undo/hapus log, edit nama, selesai, deleteAll, hapus sesi & hapus semua sesi (cache tetap) |
 | `data/MigrationTest` | 1 | Migrasi Room 1 → 2: data Recek lama utuh, tabel Transfer Order baru bisa dipakai |
 | `export/OutboundExportTest` | 5 | XLSX (2 sheet, rekap 4 kolom), DOCX (2 tabel, rekap 4 kolom), PPTX (paginasi + jumlah slide, 4 kolom), PDF (3 halaman, header berulang, nomor halaman), kolom JUMLAH TRANSAKSI sudah dihapus, sanitasi nama file |
 | `AppSmokeTest` | 2 | Splash → layar awal → Recek → Import; layar awal → Transfer Order → buat sesi → scan → Rekap kosong |
@@ -296,7 +301,7 @@ Test memakai Robolectric (`@GraphicsMode(NATIVE)`) untuk Room, Compose UI, dan m
 
 ## 9. Prototipe web
 
-Folder `prototype/` berisi board HTML 9 layar desain Recek Transfer Order yang dipakai sebelum aplikasi Android dibangun:
+Folder `prototype/` berisi board HTML 9 layar desain Recek EDP yang dipakai sebelum aplikasi Android dibangun:
 
 ```bash
 python3 prototype/build.py
@@ -312,12 +317,13 @@ Sumber: `build.py` (generator), `base.css`, `fonts/Inter.woff2`, `gramedia-wordm
 
 Lihat [`CHANGELOG.md`](CHANGELOG.md). Ringkasnya:
 
+- **1.2.0** — nama modul **Recek Transfer Order → Recek EDP** (singkat, tidak mirip dengan Transfer Order); tiap project/sesi bisa dihapus (ikon hapus + konfirmasi) plus hapus semua per modul, di Recek EDP maupun Transfer Order; teks-teks penjelasan dihapus/dipersingkat (layar awal, header, pengaturan, dialog, layar scan) sehingga tampilan lebih bersih.
 - **1.1.2** — export `.xlsx`/`.docx`/`.pptx`/`.pdf` tidak lagi memuat kolom **JUMLAH TRANSAKSI** (rekap cukup NO, SKU ID, NAMA PRODUK, TOTAL QTY); kolom NAMA PRODUK dilebarkan. Scanner: barcode yang sama tidak dihitung ulang selama masih terlihat di kamera — harus hilang ± 0,6 dtk dulu (plus debounce 800/1200/2000 ms) sehingga satu barang tidak ter-scan 3–4×.
 - **1.1.1** — ganti nama modul: **Recek Mutasi → Recek Transfer Order**, **Pendataan Kirim EDP → Transfer Order**; judul sesi default, ringkasan teks, dan judul export ikut menjadi `TRANSFER ORDER` / `REKAP TRANSFER ORDER`. Tidak ada perubahan alur/data.
 - **1.1.0** — modul baru **Transfer Order**: layar awal pilih modul, Room v2 (migrasi 1 → 2), scan + auto-pivot per SKU, lookup nama produk otomatis via API SOA Mobile (cache lokal, antrean async, fallback aman, banner saat gagal), edit nama manual, export `.xlsx`/`.docx`/`.pptx`/`.pdf` via simpan/bagikan, pengaturan lookup.
 - **1.0.2** — QTY EDP negatif (`-1`) dibaca positif → baris ikut terimpor, tombol `Simpan & Mulai Scan` aktif.
 - **1.0.1** — perbaikan debounce scanner (scan pertama tidak lagi ditolak), tap-to-focus, analisis 1920×1080, format barcode eksplisit.
-- **1.0.0** — rilis pertama (Recek Transfer Order).
+- **1.0.0** — rilis pertama (Recek EDP).
 
 ---
 

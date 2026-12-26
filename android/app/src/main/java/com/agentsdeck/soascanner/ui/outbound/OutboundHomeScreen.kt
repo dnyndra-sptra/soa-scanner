@@ -53,6 +53,7 @@ import com.agentsdeck.soascanner.data.OutboundSessionEntity
 import com.agentsdeck.soascanner.data.OutboundSummary
 import com.agentsdeck.soascanner.ui.components.BottomDock
 import com.agentsdeck.soascanner.ui.components.ChromeTop
+import com.agentsdeck.soascanner.ui.components.ConfirmActionDialog
 import com.agentsdeck.soascanner.ui.components.Dot
 import com.agentsdeck.soascanner.ui.components.FieldLabel
 import com.agentsdeck.soascanner.ui.components.GroupHeader
@@ -80,13 +81,14 @@ fun OutboundHomeScreen(
     val summaries by vm.summaries.collectAsStateWithLifecycle()
     var showNew by remember { mutableStateOf(false) }
     var renameTarget by remember { mutableStateOf<OutboundSummary?>(null) }
+    var deleteTarget by remember { mutableStateOf<OutboundSummary?>(null) }
+    var deleteAllOpen by remember { mutableStateOf(false) }
 
     SystemBars(darkStatusIcons = true)
 
     Column(Modifier.fillMaxSize().background(Soa.Bg)) {
         ChromeTop(
             title = "Transfer Order",
-            subtitle = "Scan barang kirim ke EDP → rekap otomatis → export",
             onBack = onBack
         )
 
@@ -98,7 +100,7 @@ fun OutboundHomeScreen(
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 6.dp)
         ) {
             item {
-                SectionLabel("Sesi Transfer Order", right = "${summaries.size} sesi · ${active.size} aktif")
+                SectionLabel("Sesi", right = "${summaries.size} sesi · ${active.size} aktif")
                 Spacer(Modifier.height(2.dp))
             }
             if (summaries.isEmpty()) {
@@ -114,6 +116,7 @@ fun OutboundHomeScreen(
                         summary = summary,
                         onClick = { onOpenSession(summary) },
                         onRename = { renameTarget = summary },
+                        onDelete = { deleteTarget = summary },
                         modifier = Modifier.padding(bottom = 8.dp)
                     )
                 }
@@ -125,14 +128,22 @@ fun OutboundHomeScreen(
                         summary = summary,
                         onClick = { onOpenSession(summary) },
                         onRename = { renameTarget = summary },
+                        onDelete = { deleteTarget = summary },
                         modifier = Modifier.padding(bottom = 8.dp)
                     )
                 }
             }
-            item {
-                Spacer(Modifier.height(6.dp))
-                InfoLine("Nama produk diambil dari API SOA Mobile (butuh internet) dan di-cache lokal. Tanpa login, tanpa captcha.")
-                Spacer(Modifier.height(10.dp))
+            if (summaries.isNotEmpty()) {
+                item {
+                    Box(Modifier.fillMaxWidth().padding(vertical = 10.dp), contentAlignment = Alignment.Center) {
+                        Text(
+                            "Hapus semua sesi",
+                            color = Soa.Red, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { deleteAllOpen = true }
+                                .padding(horizontal = 12.dp, vertical = 8.dp)
+                        )
+                    }
+                }
             }
         }
 
@@ -165,19 +176,49 @@ fun OutboundHomeScreen(
     if (target != null) {
         TextInputSheet(
             title = "Ganti Nama Sesi",
-            subtitle = "${target.uniqueItems} SKU · ${target.totalQty} pcs · ${target.logCount} transaksi",
+            subtitle = "${target.uniqueItems} SKU · ${target.totalQty} pcs",
             label = "Judul Sesi",
             initial = target.session.judul,
-            placeholder = "Contoh: Transfer Order 25 Des",
-            helper = "Maks. 60 karakter",
+            helper = null,
             maxChars = 60,
             saveLabel = "Simpan Nama",
-            infoText = "Hanya judul yang berubah — item, qty, dan riwayat scan tetap.",
+            infoText = null,
             onDismiss = { renameTarget = null },
             onSave = { newName ->
                 vm.rename(target.session.id, newName)
                 renameTarget = null
                 Toast.makeText(context, "Nama sesi diperbarui", Toast.LENGTH_SHORT).show()
+            }
+        )
+    }
+
+    val del = deleteTarget
+    if (del != null) {
+        ConfirmActionDialog(
+            title = "Hapus sesi?",
+            message = "\"${del.session.judul}\" beserta ${del.logCount} transaksi dan ${del.uniqueItems} SKU akan dihapus permanen.",
+            confirmText = "Hapus",
+            danger = true,
+            onDismiss = { deleteTarget = null },
+            onConfirm = {
+                vm.delete(del.session.id)
+                deleteTarget = null
+                Toast.makeText(context, "Sesi dihapus", Toast.LENGTH_SHORT).show()
+            }
+        )
+    }
+
+    if (deleteAllOpen) {
+        ConfirmActionDialog(
+            title = "Hapus semua sesi?",
+            message = "Semua ${summaries.size} sesi Transfer Order beserta log scan-nya akan dihapus permanen. Cache nama produk tetap disimpan.",
+            confirmText = "Hapus Semua",
+            danger = true,
+            onDismiss = { deleteAllOpen = false },
+            onConfirm = {
+                deleteAllOpen = false
+                vm.deleteAll()
+                Toast.makeText(context, "Semua sesi dihapus", Toast.LENGTH_SHORT).show()
             }
         )
     }
@@ -191,10 +232,10 @@ private fun EmptyOutboundCard() {
             .border(1.dp, Soa.Line, RoundedCornerShape(13.dp))
             .padding(horizontal = 16.dp, vertical = 20.dp)
     ) {
-        Text("Belum ada sesi Transfer Order", color = Soa.Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        Text("Belum ada sesi", color = Soa.Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(4.dp))
         Text(
-            "Tap Buat Sesi Baru untuk mulai scan barang yang dikirim ke EDP. Judul boleh dikosongkan — otomatis memakai tanggal & jam.",
+            "Tap Buat Sesi Baru untuk mulai scan.",
             color = Soa.Muted, fontSize = 12.sp, lineHeight = 17.sp
         )
     }
@@ -205,6 +246,7 @@ private fun OutboundSessionCard(
     summary: OutboundSummary,
     onClick: () -> Unit,
     onRename: () -> Unit,
+    onDelete: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val s = summary.session
@@ -239,6 +281,15 @@ private fun OutboundSessionCard(
                     modifier = Modifier.size(16.dp), tint = Soa.Muted
                 )
             }
+            Box(
+                Modifier.size(34.dp).clip(RoundedCornerShape(8.dp)).clickable(onClick = onDelete),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    painterResource(R.drawable.ic_trash), "Hapus sesi",
+                    modifier = Modifier.size(16.dp), tint = Soa.Muted
+                )
+            }
         }
         Spacer(Modifier.height(1.dp))
         Text(
@@ -249,13 +300,6 @@ private fun OutboundSessionCard(
         )
         Spacer(Modifier.height(8.dp))
         Row(Modifier.fillMaxWidth().padding(end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Dot(if (s.autoLookupEnabled) Soa.Green else Soa.Faint, 6.dp)
-            Spacer(Modifier.width(5.dp))
-            Text(
-                if (s.autoLookupEnabled) "Nama otomatis ON" else "Lookup OFF",
-                color = if (s.autoLookupEnabled) Soa.Ink2 else Soa.Muted, fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold
-            )
-            Spacer(Modifier.width(10.dp))
             Text(
                 buildAnnotatedString {
                     withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = Soa.Ink2)) { append("${summary.totalQty}") }
@@ -296,7 +340,7 @@ private fun NewOutboundSessionSheet(
             SheetTop("Sesi Baru", "Transfer Order", onDismiss)
             Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
                 Spacer(Modifier.height(8.dp))
-                FieldLabel("Judul Sesi (opsional)")
+                FieldLabel("Nama Sesi (opsional)")
                 Spacer(Modifier.height(6.dp))
                 OutlinedTextField(
                     value = title,
@@ -304,7 +348,7 @@ private fun NewOutboundSessionSheet(
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     shape = RoundedCornerShape(11.dp),
-                    placeholder = { Text("Kosongkan untuk pakai tanggal & jam", color = Soa.Faint, fontSize = 12.5.sp) },
+                    placeholder = { Text("Otomatis: tanggal & jam", color = Soa.Faint, fontSize = 12.5.sp) },
                     textStyle = TextStyle(fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold, color = Soa.Ink, fontFamily = InterFamily),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = Soa.Accent,
@@ -325,11 +369,11 @@ private fun NewOutboundSessionSheet(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(Modifier.weight(1f)) {
-                        Text("Tambahkan Nama Produk Otomatis", color = Soa.Ink, fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
+                        Text("Nama Produk Otomatis", color = Soa.Ink, fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
                         Spacer(Modifier.height(2.dp))
                         Text(
-                            if (autoLookup) "Nama diambil dari API SOA Mobile saat SKU masuk (async, tidak memperlambat scan)."
-                            else "Nama produk tidak diambil dari API — isi manual di Rekap.",
+                            if (autoLookup) "Nama diambil dari API saat SKU masuk."
+                            else "Nama diisi manual di Rekap.",
                             color = Soa.Muted, fontSize = 9.5.sp, lineHeight = 13.sp
                         )
                     }
@@ -345,8 +389,6 @@ private fun NewOutboundSessionSheet(
                         )
                     )
                 }
-                Spacer(Modifier.height(8.dp))
-                InfoLine("Bisa diubah kapan saja di layar Scan / Rekap. Cache nama produk tetap dipakai saat offline atau API gagal.")
                 Spacer(Modifier.height(14.dp))
                 PrimaryButton(
                     text = "Mulai Scan",

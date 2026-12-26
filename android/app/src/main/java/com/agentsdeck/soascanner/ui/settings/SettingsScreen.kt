@@ -81,14 +81,14 @@ fun SettingsScreen(onBack: () -> Unit) {
                 .padding(horizontal = 16.dp).navigationBarsPadding()
         ) {
             Spacer(Modifier.height(14.dp))
-            SectionLabel("Scanner", right = "Berlaku untuk semua order")
+            SectionLabel("Scanner")
             Spacer(Modifier.height(8.dp))
             AppCard {
                 Column(Modifier.padding(12.dp)) {
                     Text("Debounce barcode", color = Soa.Ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(3.dp))
                     Text(
-                        "Jeda minimum sebelum barcode yang sama dihitung lagi. Barcode harus keluar dulu dari kamera (± 0,6 dtk) agar tidak terhitung ganda.",
+                        "Jeda minimum sebelum barcode yang sama bisa dihitung lagi.",
                         color = Soa.Muted, fontSize = 10.sp, lineHeight = 14.5.sp
                     )
                     Spacer(Modifier.height(9.dp))
@@ -97,14 +97,14 @@ fun SettingsScreen(onBack: () -> Unit) {
                 ThinDivider(color = Soa.LineSoft)
                 ToggleRow(
                     title = "Bunyi & getar",
-                    desc = "Nada berbeda untuk Kurang, PAS, Lebih, dan Tidak di List.",
+                    desc = "Nada berbeda per status.",
                     checked = sound,
                     onCheckedChange = { vm.setSoundEnabled(it) }
                 )
                 ThinDivider(color = Soa.LineSoft)
                 ToggleRow(
                     title = "Layar tetap menyala",
-                    desc = "Berlaku hanya saat berada di layar Scan.",
+                    desc = "Berlaku di layar Scan.",
                     checked = keepOn,
                     onCheckedChange = { vm.setKeepScreenOn(it) }
                 )
@@ -134,15 +134,6 @@ fun SettingsScreen(onBack: () -> Unit) {
                     value = lookupBaseUrl,
                     onClick = { editLookup = LookupField.BASE_URL }
                 )
-                ThinDivider(color = Soa.LineSoft)
-                Column(Modifier.padding(12.dp)) {
-                    Text("Tanpa login & captcha", color = Soa.Ink, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold)
-                    Spacer(Modifier.height(3.dp))
-                    Text(
-                        "Nama produk diambil dari API SOA Mobile berdasarkan SKU yang di-scan, lalu disimpan di cache lokal. Kalau offline / API gagal, scan tetap jalan memakai cache atau nama manual.",
-                        color = Soa.Muted, fontSize = 10.sp, lineHeight = 14.5.sp
-                    )
-                }
             }
 
             Spacer(Modifier.height(16.dp))
@@ -159,7 +150,7 @@ fun SettingsScreen(onBack: () -> Unit) {
                 LinkRow(
                     iconRes = R.drawable.ic_trash,
                     title = "Hapus semua data order",
-                    desc = "Perlu konfirmasi 2 langkah.",
+                    desc = "Konfirmasi 2 langkah.",
                     onClick = { deleteStep = 1 },
                     titleColor = Soa.Red
                 )
@@ -173,24 +164,16 @@ fun SettingsScreen(onBack: () -> Unit) {
                     Text("Format file", color = Soa.Ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(3.dp))
                     Text(
-                        "Recek Transfer Order: Excel (.xlsx), CSV, Word (.docx — tabel pertama).\nTransfer Order: export .xlsx, .docx, .pptx, .pdf.",
+                        "Recek EDP: .xlsx, .csv, .docx.\nTransfer Order: export .xlsx, .docx, .pptx, .pdf.",
                         color = Soa.Muted, fontSize = 10.sp, lineHeight = 14.5.sp
                     )
                 }
                 ThinDivider(color = Soa.LineSoft)
                 Column(Modifier.padding(12.dp)) {
-                    Text("SOA Scanner 1.1.2", color = Soa.Ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                    Spacer(Modifier.height(3.dp))
-                    Text("Offline-first · data tersimpan di perangkat ini.", color = Soa.Muted, fontSize = 10.sp)
+                    Text("SOA Scanner 1.2.0", color = Soa.Ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
 
-            Spacer(Modifier.height(18.dp))
-            Text(
-                "Identitas visual: Gramedia\nDibuat untuk operator mutasi & packing",
-                modifier = Modifier.fillMaxWidth(),
-                color = Soa.Muted, fontSize = 10.sp, lineHeight = 16.sp, textAlign = TextAlign.Center
-            )
             Spacer(Modifier.height(10.dp))
         }
     }
@@ -217,7 +200,7 @@ fun SettingsScreen(onBack: () -> Unit) {
     when (deleteStep) {
         1 -> ConfirmDialog(
             title = "Hapus semua data order?",
-            message = "Semua transfer order (Recek Transfer Order), sesi & log Transfer Order, dan cache nama produk akan dihapus dari perangkat ini.",
+            message = "Semua order Recek EDP, sesi & log Transfer Order, dan cache nama produk akan dihapus dari perangkat ini.",
             confirmText = "Lanjutkan",
             onDismiss = { deleteStep = 0 },
             onConfirm = { deleteStep = 2 }

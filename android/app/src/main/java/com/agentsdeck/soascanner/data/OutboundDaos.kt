@@ -45,6 +45,9 @@ interface OutboundSessionDao {
 
     @Query("DELETE FROM outbound_sessions")
     suspend fun deleteAll()
+
+    @Query("DELETE FROM outbound_sessions WHERE id = :id")
+    suspend fun deleteById(id: Long)
 }
 
 @Dao

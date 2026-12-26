@@ -96,12 +96,7 @@ fun ImportScreen(
                     iconRes = R.drawable.ic_file,
                     height = 54.dp
                 )
-                Spacer(Modifier.height(16.dp))
-                Column(Modifier.fillMaxWidth().padding(horizontal = 2.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    InfoLine("Format yang didukung: Excel (.xlsx), CSV, dan Word (.docx — tabel pertama).")
-                    InfoLine("Kolom ID, Nama Produk, dan QTY dideteksi otomatis dari baris header. Kamu bisa mengoreksi pemetaannya sebelum menyimpan.")
-                    InfoLine("ID selalu dibaca sebagai teks — nol di depan seperti 0012345 tetap utuh.")
-                }
+
             }
 
             if (state.loading) {
@@ -389,8 +384,6 @@ private fun ImportInfoCard(state: ImportUiState) {
             }
             else -> InfoRow(R.drawable.ic_info, Soa.Red, "Belum ada item valid. Cek pemetaan kolom atau isi file EDP.")
         }
-        Spacer(Modifier.height(8.dp))
-        InfoRow(R.drawable.ic_info, Soa.Accent, "ID dibaca sebagai teks. Nol di depan tetap utuh — 0012345 tidak berubah jadi 12345.")
     }
 }
 

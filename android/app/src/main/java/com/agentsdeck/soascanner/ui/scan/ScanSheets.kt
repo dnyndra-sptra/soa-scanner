@@ -80,7 +80,7 @@ fun SearchSheet(
         scrimColor = Soa.Scrim
     ) {
         Column(Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
-            SheetTop("Cari Item", "Ketik ID atau sebagian nama produk", onDismiss)
+            SheetTop("Cari Item", "ID atau nama produk", onDismiss)
             Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
                 Spacer(Modifier.height(8.dp))
                 OutlinedTextField(
@@ -165,7 +165,7 @@ fun HistorySheet(
         Column(Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
             SheetTop(
                 "Riwayat Scan",
-                "$sessionName · ${logs.size} log · terbaru di atas",
+                "$sessionName · ${logs.size} log",
                 onDismiss
             )
             Spacer(Modifier.height(8.dp))
@@ -182,12 +182,6 @@ fun HistorySheet(
                     }
                 }
             }
-            Spacer(Modifier.height(8.dp))
-            Text(
-                "Hapus satu log = kurangi qty item terkait. Tidak bisa dibatalkan.",
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                color = Soa.Muted, fontSize = 9.5.sp, textAlign = TextAlign.Center
-            )
         }
     }
 }

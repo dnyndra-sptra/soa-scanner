@@ -19,4 +19,12 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
     fun rename(sessionId: Long, newName: String) {
         viewModelScope.launch { repo.renameSession(sessionId, newName) }
     }
+
+    fun delete(sessionId: Long) {
+        viewModelScope.launch { repo.deleteSession(sessionId) }
+    }
+
+    fun deleteAll() {
+        viewModelScope.launch { repo.deleteAllSessions() }
+    }
 }
