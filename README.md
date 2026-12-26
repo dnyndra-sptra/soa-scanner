@@ -21,7 +21,7 @@ Tanpa login, tanpa server sendiri; semua data tersimpan di SQLite lokal (Room). 
 
 > Tangkapan layar adalah render aplikasi Android asli lewat Robolectric. Di layar scan, area kamera tidak bisa dirender di test runner (di HP kamera aktif normal). Tangkapan prototipe web lama: [`docs/screenshots/prototype-all.png`](docs/screenshots/prototype-all.png).
 
-**Unduh:** [GitHub Releases — latest](https://github.com/dnyndra-sptra/soa-scanner/releases/latest) · `SOAScanner-1.1.1.apk` · ± 32 MB · Android 8.0+
+**Unduh:** [GitHub Releases — latest](https://github.com/dnyndra-sptra/soa-scanner/releases/latest) · `SOAScanner-1.1.2.apk` · ± 32 MB · Android 8.0+
 
 ---
 
@@ -66,7 +66,7 @@ Tanpa login, tanpa server sendiri; semua data tersimpan di SQLite lokal (Room). 
 
 ## 2. Pasang di HP
 
-1. Buka halaman [Releases](https://github.com/dnyndra-sptra/soa-scanner/releases/latest), unduh `SOAScanner-1.1.1.apk`.
+1. Buka halaman [Releases](https://github.com/dnyndra-sptra/soa-scanner/releases/latest), unduh `SOAScanner-1.1.2.apk`.
 2. Buka file APK, izinkan **Instal aplikasi tidak dikenal** untuk Chrome / File Manager bila diminta.
 3. Buka **SOA Scanner**, izinkan **kamera** saat diminta. Kalau ditolak, scanner otomatis memakai mode manual (input SKU + qty) — tidak crash.
 4. Pilih modul di layar awal. Untuk Transfer Order: **Buat Sesi Baru** → **Mulai Scan** → scan → **Rekap** → **Export**.
@@ -101,7 +101,7 @@ File `.docx` dibaca dari tabel pertama pada `word/document.xml` (tanpa library b
 **Scanner & umpan balik**
 
 - CameraX `Preview` + `ImageAnalysis` (target 1920×1080, `KEEP_ONLY_LATEST`) + ML Kit `barcode-scanning` bundled (Code 128/39/93, EAN-13/8, UPC-A/E, ITF, Codabar, QR).
-- Kelas `BarcodeDebouncer` (default 1200 ms, opsi 800/1200/2000) — diuji terpisah di `BarcodeDebouncerTest`.
+- Kelas `BarcodeDebouncer` — barcode yang sama **tidak dihitung lagi selama masih terlihat di kamera**; barcode harus hilang dari pandangan ± 0,6 dtk dulu (plus jeda minimum 800/1200/2000 ms sejak scan terakhir) sebelum bisa dihitung lagi. Diuji di `BarcodeDebouncerTest` (6 kasus, termasuk regresi scan ganda saat barcode ditahan di depan kamera).
 - Tap layar kamera → `FocusMeteringAction` AF+AE di titik sentuh; senter; jeda/lanjutkan; layar tetap menyala.
 - `ToneGenerator` + `VibrationEffect` dengan pola berbeda untuk KURANG, PAS, LEBIH, dan TIDAK DI LIST.
 - Setiap scan = satu transaksi atomik Room (update `transfer_items.scanned_qty` + insert `scan_logs`).
@@ -170,7 +170,7 @@ Semua penulis ditulis native (OOXML/PDF minimal, tanpa library tambahan) dan diu
 
 | Format | Isi | Catatan |
 | :--- | :--- | :--- |
-| `.xlsx` | Sheet `Rekap` (NO, SKU ID, NAMA PRODUK, TOTAL QTY, JUMLAH TRANSAKSI) + sheet `Log Detail` (NO, WAKTU, SKU ID, NAMA, QTY, MODE, MULTIPLIER, LOOKUP STATUS) | Header beku (`freeze pane`), qty bertipe numerik |
+| `.xlsx` | Sheet `Rekap` (NO, SKU ID, NAMA PRODUK, TOTAL QTY) + sheet `Log Detail` (NO, WAKTU, SKU ID, NAMA, QTY, MODE, MULTIPLIER, LOOKUP STATUS) | Header beku (`freeze pane`), qty bertipe numerik; **tanpa kolom jumlah transaksi** (1.1.2) |
 | `.docx` | Judul + tabel Rekap per SKU + halaman **Log Detail** | Header tabel diulang di halaman berikutnya (`tblHeader`) |
 | `.pptx` | 1 slide judul + slide tabel Rekap | Maks. 13 baris data per slide, nomor `Halaman X / Y` |
 | `.pdf` | Rekap per SKU + Log Detail (A4) | Header tabel berulang tiap halaman, footer `Halaman X / Y`, teks ASCII aman |
@@ -218,7 +218,7 @@ Tabel baru — terpisah dari tabel Recek Transfer Order:
 │       │   ├── MainActivity.kt
 │       │   └── SoaApp.kt           Application + container manual (DB, repo, settings, lookup client)
 │       ├── main/res/               Ikon vektor, font Inter, logo & launcher icon, xml/file_paths.xml
-│       └── test/                   50 tes JVM (JUnit, Robolectric, smoke test Compose)
+│       └── test/                   53 tes JVM (JUnit, Robolectric, smoke test Compose)
 ├── prototype/                      Prototipe web (generator Python → satu file HTML)
 ├── docs/
 │   ├── PRD-SOA-Scanner-Android-v3.md
@@ -269,20 +269,20 @@ EOF
 
 ## 8. Uji otomatis
 
-50 tes JVM lulus tanpa perangkat/emulator:
+53 tes JVM lulus tanpa perangkat/emulator:
 
 | Berkas | Tes | Cakupan |
 | :--- | :---: | :--- |
 | `importer/EdpParserTest` | 12 | CSV/XLSX/DOCX, deteksi header, alias kolom, SKU nol depan, QTY negatif → positif, footer & baris kosong, pratinjau |
 | `data/TransferRepositoryTest` | 5 | Recek: quick +1, duplikat SKU, mode dus + undo + hapus log, catatan/ceklis/rename/selesai/reset/hapus semua |
-| `ui/scan/BarcodeDebouncerTest` | 3 | Scan pertama, jendela debounce, barcode berbeda, debounce dapat diubah |
+| `ui/scan/BarcodeDebouncerTest` | 6 | Scan pertama (jam kecil), barcode ditahan di depan kamera tidak dihitung ulang (regresi), muncul lagi setelah barcode hilang, kemunculan cepat ditolak, beberapa barcode satu frame, `clear()` |
 | `util/SummaryBuilderTest` | 1 | Format ringkasan selisih Recek |
 | `util/SkuNormalizerTest` | 4 | Trim, nol depan, akhiran `.0`, apostrof Excel, SKU non-numerik, qty negatif |
 | `util/OutboundTextTest` | 1 | Ringkasan teks Transfer Order |
 | `lookup/ProductLookupTest` | 8 | Parser respons API (exact match item ID/barcode, hasil tunggal, ambigu, 404/401/403/5xx, JSON rusak), payload & URL client via transport stub |
 | `data/OutboundRepositoryTest` | 7 | Auto-pivot (SUM + count, urut SKU), cache → CACHED, fallback riwayat Recek, `applyLookup` → API_OK + cache, toggle OFF/ON, manual/mode dus/undo/hapus log, edit nama, selesai, deleteAll |
 | `data/MigrationTest` | 1 | Migrasi Room 1 → 2: data Recek lama utuh, tabel Transfer Order baru bisa dipakai |
-| `export/OutboundExportTest` | 5 | XLSX (2 sheet), DOCX (2 tabel), PPTX (paginasi + jumlah slide), PDF (3 halaman, header berulang, nomor halaman), sanitasi nama file |
+| `export/OutboundExportTest` | 5 | XLSX (2 sheet, rekap 4 kolom), DOCX (2 tabel, rekap 4 kolom), PPTX (paginasi + jumlah slide, 4 kolom), PDF (3 halaman, header berulang, nomor halaman), kolom JUMLAH TRANSAKSI sudah dihapus, sanitasi nama file |
 | `AppSmokeTest` | 2 | Splash → layar awal → Recek → Import; layar awal → Transfer Order → buat sesi → scan → Rekap kosong |
 | `ResourcesSmokeTest` | 1 | Semua drawable vektor & font Inter bisa dimuat |
 
@@ -312,6 +312,7 @@ Sumber: `build.py` (generator), `base.css`, `fonts/Inter.woff2`, `gramedia-wordm
 
 Lihat [`CHANGELOG.md`](CHANGELOG.md). Ringkasnya:
 
+- **1.1.2** — export `.xlsx`/`.docx`/`.pptx`/`.pdf` tidak lagi memuat kolom **JUMLAH TRANSAKSI** (rekap cukup NO, SKU ID, NAMA PRODUK, TOTAL QTY); kolom NAMA PRODUK dilebarkan. Scanner: barcode yang sama tidak dihitung ulang selama masih terlihat di kamera — harus hilang ± 0,6 dtk dulu (plus debounce 800/1200/2000 ms) sehingga satu barang tidak ter-scan 3–4×.
 - **1.1.1** — ganti nama modul: **Recek Mutasi → Recek Transfer Order**, **Pendataan Kirim EDP → Transfer Order**; judul sesi default, ringkasan teks, dan judul export ikut menjadi `TRANSFER ORDER` / `REKAP TRANSFER ORDER`. Tidak ada perubahan alur/data.
 - **1.1.0** — modul baru **Transfer Order**: layar awal pilih modul, Room v2 (migrasi 1 → 2), scan + auto-pivot per SKU, lookup nama produk otomatis via API SOA Mobile (cache lokal, antrean async, fallback aman, banner saat gagal), edit nama manual, export `.xlsx`/`.docx`/`.pptx`/`.pdf` via simpan/bagikan, pengaturan lookup.
 - **1.0.2** — QTY EDP negatif (`-1`) dibaca positif → baris ikut terimpor, tombol `Simpan & Mulai Scan` aktif.

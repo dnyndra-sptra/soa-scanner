@@ -11,10 +11,10 @@ object PptxExport {
     private const val CONTENT_W = SLIDE_W - 2 * MARGIN
     private const val ROWS_PER_SLIDE = 13
 
-    private val HEADER = listOf("NO", "SKU ID", "NAMA PRODUK", "TOTAL QTY", "JUMLAH TRANSAKSI")
-    private val ALIGNS = listOf("ctr", "l", "l", "ctr", "ctr")
-    private val WIDTHS = listOf(451104L, 1578864L, 6879336L, 1014984L, 1353312L) // total = CONTENT_W
-    private val MAX_CHARS = listOf(4, 24, 78, 7, 8)
+    private val HEADER = listOf("NO", "SKU ID", "NAMA PRODUK", "TOTAL QTY")
+    private val ALIGNS = listOf("ctr", "l", "l", "ctr")
+    private val WIDTHS = listOf(451104L, 1578864L, 8232648L, 1014984L) // total = CONTENT_W
+    private val MAX_CHARS = listOf(4, 24, 92, 10)
 
     fun write(data: OutboundExportData, out: OutputStream) {
         val slides = mutableListOf<String>()
@@ -97,7 +97,7 @@ object PptxExport {
             val no = ((pageIndex - 1) * ROWS_PER_SLIDE + i + 1).toString()
             rows.add(
                 listOf(
-                    no, r.skuId, clip(r.namaProduk, 90), r.totalQty.toString(), r.jumlahTransaksi.toString()
+                    no, r.skuId, clip(r.namaProduk, 90), r.totalQty.toString()
                 )
             )
         }

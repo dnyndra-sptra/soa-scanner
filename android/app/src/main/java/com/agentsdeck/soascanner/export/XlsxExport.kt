@@ -6,9 +6,9 @@ import java.io.OutputStream
 /** Penulis .xlsx minimal (OOXML murni, tanpa library): sheet "Rekap" + "Log Detail". */
 object XlsxExport {
     fun write(data: OutboundExportData, out: OutputStream) {
-        val rekapHeader = listOf("NO", "SKU ID", "NAMA PRODUK", "TOTAL QTY", "JUMLAH TRANSAKSI")
+        val rekapHeader = listOf("NO", "SKU ID", "NAMA PRODUK", "TOTAL QTY")
         val rekapRows = data.rows.mapIndexed { i, r ->
-            listOf((i + 1).toString(), r.skuId, r.namaProduk, r.totalQty.toString(), r.jumlahTransaksi.toString())
+            listOf((i + 1).toString(), r.skuId, r.namaProduk, r.totalQty.toString())
         }
         val logHeader = listOf("NO", "WAKTU", "SKU ID", "NAMA PRODUK", "QTY", "MODE", "MULTIPLIER", "LOOKUP STATUS")
         val logRows = data.logs.mapIndexed { i, l ->
@@ -27,9 +27,9 @@ object XlsxExport {
         val sheet1 = sheetXml(
             header = rekapHeader,
             rows = rekapRows,
-            widths = listOf(6, 18, 62, 12, 20),
-            numericCols = setOf(0, 3, 4),
-            centerCols = setOf(0, 3, 4)
+            widths = listOf(6, 18, 62, 12),
+            numericCols = setOf(0, 3),
+            centerCols = setOf(0, 3)
         )
         val sheet2 = sheetXml(
             header = logHeader,

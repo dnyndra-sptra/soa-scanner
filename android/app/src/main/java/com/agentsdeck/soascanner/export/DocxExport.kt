@@ -6,10 +6,10 @@ import java.io.OutputStream
 /** Penulis .docx minimal (WordprocessingML murni): judul, tabel rekap, halaman log detail. */
 object DocxExport {
     fun write(data: OutboundExportData, out: OutputStream) {
-        val rekapHeader = listOf("NO", "SKU ID", "NAMA PRODUK", "TOTAL QTY", "JUMLAH TRANSAKSI")
-        val rekapWidths = listOf(600, 1900, 4438, 1100, 1600)
+        val rekapHeader = listOf("NO", "SKU ID", "NAMA PRODUK", "TOTAL QTY")
+        val rekapWidths = listOf(600, 1900, 6038, 1100)
         val rekapRows = data.rows.mapIndexed { i, r ->
-            listOf((i + 1).toString(), r.skuId, r.namaProduk, r.totalQty.toString(), r.jumlahTransaksi.toString())
+            listOf((i + 1).toString(), r.skuId, r.namaProduk, r.totalQty.toString())
         }
         val logHeader = listOf("NO", "WAKTU", "SKU ID", "NAMA PRODUK", "QTY", "MODE", "LOOKUP")
         val logWidths = listOf(500, 900, 1700, 3338, 700, 1100, 1400)
@@ -35,7 +35,7 @@ object DocxExport {
             )
         )
         body.append(paragraph("REKAP PER SKU", size = 22, bold = true, spaceAfter = 100))
-        body.append(table(rekapHeader, rekapRows, rekapWidths, setOf(0, 3, 4)))
+        body.append(table(rekapHeader, rekapRows, rekapWidths, setOf(0, 3)))
         body.append("""<w:p/>""")
         body.append(pageBreak())
         body.append(paragraph("LOG DETAIL", size = 22, bold = true, spaceAfter = 100))

@@ -21,11 +21,11 @@ object PdfExport {
         val canvas = Canvas()
         var y = drawTitle(canvas, data)
 
-        val rekapHeader = listOf("NO", "SKU ID", "NAMA PRODUK", "TOTAL QTY", "JUMLAH TRANSAKSI")
-        val rekapWidths = listOf(24f, 96f, 250f, 54f, 103f)
-        val rekapAlign = listOf("center", "left", "left", "center", "center")
+        val rekapHeader = listOf("NO", "SKU ID", "NAMA PRODUK", "TOTAL QTY")
+        val rekapWidths = listOf(24f, 96f, 353f, 54f)
+        val rekapAlign = listOf("center", "left", "left", "center")
         val rekapRows = data.rows.mapIndexed { i, r ->
-            listOf((i + 1).toString(), r.skuId, r.namaProduk, r.totalQty.toString(), r.jumlahTransaksi.toString())
+            listOf((i + 1).toString(), r.skuId, r.namaProduk, r.totalQty.toString())
         }
         y = drawSection(canvas, data, y, "REKAP PER SKU", rekapHeader, rekapWidths, rekapRows, rekapAlign)
 

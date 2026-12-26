@@ -88,7 +88,7 @@ fun SettingsScreen(onBack: () -> Unit) {
                     Text("Debounce barcode", color = Soa.Ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(3.dp))
                     Text(
-                        "Jeda minimum sebelum barcode yang sama dihitung lagi.",
+                        "Jeda minimum sebelum barcode yang sama dihitung lagi. Barcode harus keluar dulu dari kamera (± 0,6 dtk) agar tidak terhitung ganda.",
                         color = Soa.Muted, fontSize = 10.sp, lineHeight = 14.5.sp
                     )
                     Spacer(Modifier.height(9.dp))
@@ -179,7 +179,7 @@ fun SettingsScreen(onBack: () -> Unit) {
                 }
                 ThinDivider(color = Soa.LineSoft)
                 Column(Modifier.padding(12.dp)) {
-                    Text("SOA Scanner 1.1.1", color = Soa.Ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    Text("SOA Scanner 1.1.2", color = Soa.Ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(3.dp))
                     Text("Offline-first · data tersimpan di perangkat ini.", color = Soa.Muted, fontSize = 10.sp)
                 }

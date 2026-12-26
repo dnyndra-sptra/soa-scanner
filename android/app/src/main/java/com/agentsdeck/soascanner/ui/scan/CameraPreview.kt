@@ -108,12 +108,11 @@ fun CameraPreview(
                         scanner.process(inputImage)
                             .addOnSuccessListener { barcodes ->
                                 val now = SystemClock.elapsedRealtime()
-                                for (barcode in barcodes) {
-                                    val value = barcode.rawValue?.trim().orEmpty()
-                                    if (value.isEmpty()) continue
-                                    if (debouncer.accept(value, now, debounceState.value)) {
-                                        barcodeHandler.value(value)
-                                    }
+                                val values = barcodes.mapNotNull { barcode ->
+                                    barcode.rawValue?.trim()?.takeIf { it.isNotEmpty() }
+                                }
+                                for (value in debouncer.acceptFrame(values, now, debounceState.value)) {
+                                    barcodeHandler.value(value)
                                 }
                             }
                             .addOnCompleteListener { proxy.close() }

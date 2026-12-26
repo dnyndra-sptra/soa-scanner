@@ -1,5 +1,11 @@
 # Riwayat Versi
 
+## 1.1.2 — 26 Desember 2026
+
+- **Export Transfer Order (Excel, Word, PowerPoint, PDF):** kolom **JUMLAH TRANSAKSI** dihapus dari tabel rekap — kolom tinggal **NO, SKU ID, NAMA PRODUK, TOTAL QTY**; lebar kolom NAMA PRODUK ditambah. Ringkasan teks & layar Rekap tidak berubah.
+- **Perbaikan scanner (scan ganda):** barcode yang sama tidak dihitung ulang selama masih terlihat di kamera. Barcode harus keluar dari pandangan ± 0,6 dtk dulu dan tetap menunggu jeda debounce (800/1200/2000 ms) sebelum bisa dihitung lagi — berhenti kebiasaan 1 barang ter-scan 3–4× saat barcode ditahan di depan kamera. Berlaku untuk modul Recek Transfer Order dan Transfer Order.
+- **Tes:** 50 → 53 (6 kasus `BarcodeDebouncerTest`, termasuk regresi barcode ditahan; `OutboundExportTest` memastikan kolom JUMLAH TRANSAKSI tidak muncul lagi di 4 format).
+
 ## 1.1.1 — 26 Desember 2026
 
 - **Ganti nama modul (tanpa perubahan alur/data):** **Recek Mutasi → Recek Transfer Order**; **Pendataan Kirim EDP → Transfer Order**.
