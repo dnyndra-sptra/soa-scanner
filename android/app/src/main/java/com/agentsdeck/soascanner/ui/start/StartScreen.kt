@@ -78,7 +78,7 @@ fun StartScreen(
 
             ModuleCard(
                 iconRes = R.drawable.ic_scan,
-                title = "Recek Mutasi",
+                title = "Recek Transfer Order",
                 tag = "IMPORT EDP",
                 desc = "Cocokkan hasil scan dengan file EDP (Excel, CSV, Word) dan ceklis kertas continuous form.",
                 bullets = listOf(
@@ -94,7 +94,7 @@ fun StartScreen(
             Spacer(Modifier.height(12.dp))
             ModuleCard(
                 iconRes = R.drawable.ic_file,
-                title = "Pendataan Kirim EDP",
+                title = "Transfer Order",
                 tag = "SCAN → REKAP → EXPORT",
                 desc = "Catat barang yang dikirim ke EDP tanpa file EDP. Qty otomatis digabung per SKU dan nama produk diambil dari API.",
                 bullets = listOf(
@@ -109,7 +109,7 @@ fun StartScreen(
             )
 
             Spacer(Modifier.height(16.dp))
-            InfoLine("Data kedua modul tersimpan terpisah di perangkat. Modul lama (Recek Mutasi) tetap berjalan seperti sebelumnya.")
+            InfoLine("Data kedua modul tersimpan terpisah di perangkat. Modul lama (Recek Transfer Order) tetap berjalan seperti sebelumnya.")
         }
 
         Box(Modifier.fillMaxWidth().padding(bottom = 14.dp), contentAlignment = Alignment.Center) {

@@ -4,11 +4,11 @@ import com.agentsdeck.soascanner.data.OutboundPivotRow
 import com.agentsdeck.soascanner.data.OutboundSessionEntity
 
 object OutboundSummaryText {
-    /** Ringkasan teks siap kirim (WhatsApp / email) untuk sesi Kirim EDP. */
+    /** Ringkasan teks siap kirim (WhatsApp / email) untuk sesi Transfer Order. */
     fun build(session: OutboundSessionEntity, rows: List<OutboundPivotRow>, logCount: Int): String {
         val sb = StringBuilder()
         val totalQty = rows.sumOf { it.totalQty }
-        sb.append("KIRIM EDP — ").append(session.judul).append('\n')
+        sb.append("TRANSFER ORDER — ").append(session.judul).append('\n')
         sb.append(Formats.dateTime(session.tanggalBuat)).append(" · ")
             .append(rows.size).append(" SKU · ").append(totalQty).append(" pcs · ")
             .append(logCount).append(" transaksi\n")

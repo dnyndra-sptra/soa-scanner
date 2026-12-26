@@ -149,8 +149,8 @@ class OutboundRepositoryTest {
         repo.recordScan(sid, "100")
         repo.updateSkuName(sid, "100", "  NAMA MANUAL  ")
         assertEquals("NAMA MANUAL", repo.observePivot(sid).first().single().namaProduk)
-        repo.renameSession(sid, "  Kirim EDP Baru ")
-        assertEquals("Kirim EDP Baru", repo.getSession(sid)!!.judul)
+        repo.renameSession(sid, "  Transfer Order Baru ")
+        assertEquals("Transfer Order Baru", repo.getSession(sid)!!.judul)
 
         repo.setStatus(sid, OutboundSessionEntity.SELESAI)
         assertNull(repo.recordScan(sid, "200"))

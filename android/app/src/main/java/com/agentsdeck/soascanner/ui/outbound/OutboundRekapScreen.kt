@@ -130,7 +130,7 @@ fun OutboundRekapScreen(
 
     Column(Modifier.fillMaxSize().background(Soa.Bg)) {
         ChromeTop(
-            title = "Rekap Kirim EDP",
+            title = "Rekap Transfer Order",
             subtitle = session?.let { "${it.judul} · ${state.rows.size} SKU · ${state.totalQty} pcs" } ?: "Memuat…",
             onBack = onBack,
             actions = {
@@ -225,10 +225,10 @@ fun OutboundRekapScreen(
                             try {
                                 val send = Intent(Intent.ACTION_SEND).apply {
                                     type = "text/plain"
-                                    putExtra(Intent.EXTRA_SUBJECT, "Rekap Kirim EDP — ${session.judul}")
+                                    putExtra(Intent.EXTRA_SUBJECT, "Rekap Transfer Order — ${session.judul}")
                                     putExtra(Intent.EXTRA_TEXT, text)
                                 }
-                                context.startActivity(Intent.createChooser(send, "Bagikan ringkasan kirim EDP"))
+                                context.startActivity(Intent.createChooser(send, "Bagikan ringkasan transfer order"))
                             } catch (_: Exception) {
                             }
                         },
@@ -331,7 +331,7 @@ fun OutboundRekapScreen(
                         val send = Intent(Intent.ACTION_SEND).apply {
                             type = format.mime
                             putExtra(Intent.EXTRA_STREAM, uri)
-                            putExtra(Intent.EXTRA_SUBJECT, "Rekap Kirim EDP — ${data.judul}")
+                            putExtra(Intent.EXTRA_SUBJECT, "Rekap Transfer Order — ${data.judul}")
                             clipData = ClipData.newRawUri("rekap", uri)
                             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                         }
@@ -479,7 +479,7 @@ private fun OutboundFinishDialog(
                 DialogStat("BELUM BERNAMA", state.missingNames, if (state.missingNames > 0) Soa.Amber else Soa.Muted, Modifier.weight(1.2f))
             }
             Spacer(Modifier.height(11.dp))
-            InfoLine("Sesi akan masuk arsip Selesai di daftar Kirim EDP. Masih bisa dibuka kembali dan diexport ulang kapan saja.")
+            InfoLine("Sesi akan masuk arsip Selesai di daftar Transfer Order. Masih bisa dibuka kembali dan diexport ulang kapan saja.")
             if (state.missingNames > 0) {
                 Spacer(Modifier.height(6.dp))
                 InfoLine(

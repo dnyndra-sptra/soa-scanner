@@ -102,7 +102,7 @@ fun HomeScreen(
                         colorFilter = ColorFilter.tint(Soa.Ink)
                     )
                     Box(Modifier.padding(horizontal = 10.dp).size(1.dp, 22.dp).background(Soa.Line))
-                    Text("Recek Mutasi", color = Soa.Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.2).sp)
+                    Text("Recek Transfer Order", color = Soa.Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.2).sp)
                     Spacer(Modifier.weight(1f))
                     IconBtn(R.drawable.ic_sliders, "Pengaturan", onSettings, size = 48.dp, tint = Soa.Ink2)
                 }
@@ -118,7 +118,7 @@ fun HomeScreen(
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 4.dp)
         ) {
             item {
-                SectionLabel("Transfer Order", right = "${summaries.size} order · ${actives.size} aktif")
+                SectionLabel("Daftar Transfer Order", right = "${summaries.size} order · ${actives.size} aktif")
                 Spacer(Modifier.height(2.dp))
             }
             if (summaries.isEmpty()) {

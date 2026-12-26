@@ -54,7 +54,7 @@ object PdfExport {
 
         val total = canvas.pages.size
         canvas.pages.forEachIndexed { idx, page ->
-            page.add(Cmd.Text(MARGIN_L, PAGE_H - 26f, 8f, false, 0x94A3B8, "SOA Scanner · Pendataan Kirim EDP"))
+            page.add(Cmd.Text(MARGIN_L, PAGE_H - 26f, 8f, false, 0x94A3B8, "SOA Scanner · Transfer Order"))
             val label = "Halaman ${idx + 1} / $total"
             page.add(Cmd.Text(PAGE_W - MARGIN_R - textWidth(label, 8f, false), PAGE_H - 26f, 8f, false, 0x94A3B8, label))
         }
@@ -63,7 +63,7 @@ object PdfExport {
     }
 
     private fun drawTitle(canvas: Canvas, data: OutboundExportData): Float {
-        canvas.page.add(Cmd.Text(MARGIN_L, 56f, 15f, true, 0x0F172A, "REKAP KIRIM EDP"))
+        canvas.page.add(Cmd.Text(MARGIN_L, 56f, 15f, true, 0x0F172A, "REKAP TRANSFER ORDER"))
         canvas.page.add(Cmd.Text(MARGIN_L, 76f, 11f, true, 0x1D4ED8, clip(data.judul, 90)))
         val meta = "Dibuat: ${Formats.dateTime(data.tanggal)} · ${data.uniqueSku} SKU unik · ${data.totalQty} pcs · ${data.logs.size} transaksi"
         canvas.page.add(Cmd.Text(MARGIN_L, 91f, 8.5f, false, 0x64748B, meta))
@@ -72,7 +72,7 @@ object PdfExport {
     }
 
     private fun drawContinuation(canvas: Canvas, data: OutboundExportData) {
-        canvas.page.add(Cmd.Text(MARGIN_L, 46f, 8f, true, 0x64748B, clip("REKAP KIRIM EDP · ${data.judul}", 110)))
+        canvas.page.add(Cmd.Text(MARGIN_L, 46f, 8f, true, 0x64748B, clip("REKAP TRANSFER ORDER · ${data.judul}", 110)))
         canvas.page.add(Cmd.Line(MARGIN_L, 53f, PAGE_W - MARGIN_R, 53f, 0xE2E8F0, 0.8f))
     }
 

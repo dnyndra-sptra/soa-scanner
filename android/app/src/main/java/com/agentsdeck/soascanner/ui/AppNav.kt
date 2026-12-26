@@ -90,7 +90,7 @@ fun AppNav() {
             )
         }
 
-        // ---------- Modul Pendataan Kirim EDP ----------
+        // ---------- Modul Transfer Order ----------
         composable("outbound") {
             OutboundHomeScreen(
                 onBack = { nav.popBackStack() },

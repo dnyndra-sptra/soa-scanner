@@ -29,7 +29,7 @@ class OutboundRepository(private val db: AppDatabase) {
     suspend fun createSession(judul: String, autoLookupEnabled: Boolean, now: Long = System.currentTimeMillis()): Long =
         sessionDao.insert(
             OutboundSessionEntity(
-                judul = judul.trim().take(60).ifEmpty { "Kirim EDP" },
+                judul = judul.trim().take(60).ifEmpty { "Transfer Order" },
                 autoLookupEnabled = autoLookupEnabled,
                 tanggalBuat = now,
                 status = OutboundSessionEntity.AKTIF

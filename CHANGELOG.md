@@ -1,5 +1,11 @@
 # Riwayat Versi
 
+## 1.1.1 — 26 Desember 2026
+
+- **Ganti nama modul (tanpa perubahan alur/data):** **Recek Mutasi → Recek Transfer Order**; **Pendataan Kirim EDP → Transfer Order**.
+- Ikutan menyesuaikan: layar awal, judul layar (Recek Transfer Order / Transfer Order / Rekap Transfer Order), judul sesi default (`Transfer Order <tanggal>, <jam>`), ringkasan teks (`TRANSFER ORDER — ...`), judul export (`REKAP TRANSFER ORDER`; PDF footer `SOA Scanner · Transfer Order`), teks pengaturan & dialog hapus data.
+- Nama file export kosong-judul: `rekap_transfer_order_<tanggal_jam>.<ext>`. Data & skema Room tidak berubah (tetap v2).
+
 ## 1.1.0 — 26 Desember 2026
 
 - **Modul baru: Pendataan Kirim EDP.** Layar awal kini menampilkan pilihan modul (**Recek Mutasi** / **Pendataan Kirim EDP**); alur dan data Recek Mutasi tidak diubah.

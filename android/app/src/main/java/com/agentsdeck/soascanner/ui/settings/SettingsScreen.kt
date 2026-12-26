@@ -111,7 +111,7 @@ fun SettingsScreen(onBack: () -> Unit) {
             }
 
             Spacer(Modifier.height(16.dp))
-            SectionLabel("Lookup Produk", right = "Pendataan Kirim EDP")
+            SectionLabel("Lookup Produk", right = "Transfer Order")
             Spacer(Modifier.height(8.dp))
             AppCard {
                 SettingValueRow(
@@ -173,13 +173,13 @@ fun SettingsScreen(onBack: () -> Unit) {
                     Text("Format file", color = Soa.Ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(3.dp))
                     Text(
-                        "Recek Mutasi: Excel (.xlsx), CSV, Word (.docx — tabel pertama).\nKirim EDP: export .xlsx, .docx, .pptx, .pdf.",
+                        "Recek Transfer Order: Excel (.xlsx), CSV, Word (.docx — tabel pertama).\nTransfer Order: export .xlsx, .docx, .pptx, .pdf.",
                         color = Soa.Muted, fontSize = 10.sp, lineHeight = 14.5.sp
                     )
                 }
                 ThinDivider(color = Soa.LineSoft)
                 Column(Modifier.padding(12.dp)) {
-                    Text("SOA Scanner 1.1.0", color = Soa.Ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    Text("SOA Scanner 1.1.1", color = Soa.Ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(3.dp))
                     Text("Offline-first · data tersimpan di perangkat ini.", color = Soa.Muted, fontSize = 10.sp)
                 }
@@ -217,7 +217,7 @@ fun SettingsScreen(onBack: () -> Unit) {
     when (deleteStep) {
         1 -> ConfirmDialog(
             title = "Hapus semua data order?",
-            message = "Semua transfer order (Recek Mutasi), sesi & log Pendataan Kirim EDP, dan cache nama produk akan dihapus dari perangkat ini.",
+            message = "Semua transfer order (Recek Transfer Order), sesi & log Transfer Order, dan cache nama produk akan dihapus dari perangkat ini.",
             confirmText = "Lanjutkan",
             onDismiss = { deleteStep = 0 },
             onConfirm = { deleteStep = 2 }

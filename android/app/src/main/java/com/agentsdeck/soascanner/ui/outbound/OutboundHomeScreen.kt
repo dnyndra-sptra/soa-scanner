@@ -85,7 +85,7 @@ fun OutboundHomeScreen(
 
     Column(Modifier.fillMaxSize().background(Soa.Bg)) {
         ChromeTop(
-            title = "Pendataan Kirim EDP",
+            title = "Transfer Order",
             subtitle = "Scan barang kirim ke EDP → rekap otomatis → export",
             onBack = onBack
         )
@@ -98,7 +98,7 @@ fun OutboundHomeScreen(
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 6.dp)
         ) {
             item {
-                SectionLabel("Sesi Kirim EDP", right = "${summaries.size} sesi · ${active.size} aktif")
+                SectionLabel("Sesi Transfer Order", right = "${summaries.size} sesi · ${active.size} aktif")
                 Spacer(Modifier.height(2.dp))
             }
             if (summaries.isEmpty()) {
@@ -168,7 +168,7 @@ fun OutboundHomeScreen(
             subtitle = "${target.uniqueItems} SKU · ${target.totalQty} pcs · ${target.logCount} transaksi",
             label = "Judul Sesi",
             initial = target.session.judul,
-            placeholder = "Contoh: Kirim EDP 25 Des",
+            placeholder = "Contoh: Transfer Order 25 Des",
             helper = "Maks. 60 karakter",
             maxChars = 60,
             saveLabel = "Simpan Nama",
@@ -191,7 +191,7 @@ private fun EmptyOutboundCard() {
             .border(1.dp, Soa.Line, RoundedCornerShape(13.dp))
             .padding(horizontal = 16.dp, vertical = 20.dp)
     ) {
-        Text("Belum ada sesi kirim EDP", color = Soa.Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        Text("Belum ada sesi Transfer Order", color = Soa.Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(4.dp))
         Text(
             "Tap Buat Sesi Baru untuk mulai scan barang yang dikirim ke EDP. Judul boleh dikosongkan — otomatis memakai tanggal & jam.",
@@ -293,7 +293,7 @@ private fun NewOutboundSessionSheet(
         scrimColor = Soa.Scrim
     ) {
         Column(Modifier.fillMaxWidth().padding(bottom = 14.dp)) {
-            SheetTop("Sesi Baru", "Pendataan Kirim EDP", onDismiss)
+            SheetTop("Sesi Baru", "Transfer Order", onDismiss)
             Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
                 Spacer(Modifier.height(8.dp))
                 FieldLabel("Judul Sesi (opsional)")

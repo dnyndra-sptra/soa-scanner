@@ -26,7 +26,7 @@ object DocxExport {
         }
 
         val body = StringBuilder()
-        body.append(paragraph("REKAP KIRIM EDP", size = 30, bold = true, spaceAfter = 60))
+        body.append(paragraph("REKAP TRANSFER ORDER", size = 30, bold = true, spaceAfter = 60))
         body.append(paragraph(data.judul, size = 24, bold = true, color = "1D4ED8", spaceAfter = 60))
         body.append(
             paragraph(

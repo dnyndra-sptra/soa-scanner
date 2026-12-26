@@ -58,7 +58,7 @@ import com.agentsdeck.soascanner.ui.theme.Soa
 import com.agentsdeck.soascanner.util.Formats
 import com.agentsdeck.soascanner.util.SkuNormalizer
 
-/** Bottom sheet qty untuk modul Kirim EDP: qty langsung atau mode dus (dus x isi). */
+/** Bottom sheet qty untuk modul Transfer Order: qty langsung atau mode dus (dus x isi). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun OutboundQtySheet(

@@ -17,7 +17,7 @@ class OutboundHomeViewModel(app: Application) : AndroidViewModel(app) {
     val summaries: StateFlow<List<OutboundSummary>> = repo.observeSummaries()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    fun suggestTitle(now: Long = System.currentTimeMillis()): String = "Kirim EDP " + Formats.dateTime(now)
+    fun suggestTitle(now: Long = System.currentTimeMillis()): String = "Transfer Order " + Formats.dateTime(now)
 
     fun create(title: String, autoLookup: Boolean, onCreated: (Long) -> Unit) {
         viewModelScope.launch {

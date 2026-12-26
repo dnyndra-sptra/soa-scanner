@@ -54,7 +54,7 @@ class ScanFeedback(context: Context) {
         }
     }
 
-    /** Umpan balik modul Pendataan Kirim EDP: nada beda untuk SKU baru vs SKU yang sama. */
+    /** Umpan balik modul Transfer Order: nada beda untuk SKU baru vs SKU yang sama. */
     fun playOutbound(newSku: Boolean) {
         if (newSku) {
             beep(ToneGenerator.TONE_PROP_ACK, 120)

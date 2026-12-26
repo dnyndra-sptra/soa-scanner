@@ -70,7 +70,7 @@ data class ProductCacheEntity(
     }
 }
 
-/** Ringkasan sesi Pendataan Kirim EDP untuk daftar di layar awal modul. */
+/** Ringkasan sesi Transfer Order untuk daftar di layar awal modul. */
 data class OutboundSummary(
     @Embedded val session: OutboundSessionEntity,
     val totalQty: Int,

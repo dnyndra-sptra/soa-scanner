@@ -244,12 +244,12 @@ fun OutboundScanScreen(
                     IconBtn(R.drawable.ic_back, "Kembali", onBack, tint = Soa.White, size = 46.dp, iconSize = 22.dp)
                     Column(Modifier.weight(1f).padding(start = 2.dp)) {
                         Text(
-                            state.session?.judul ?: "Kirim EDP",
+                            state.session?.judul ?: "Transfer Order",
                             color = Soa.White, fontSize = 14.sp, fontWeight = FontWeight.Bold,
                             letterSpacing = (-0.15).sp, maxLines = 1, overflow = TextOverflow.Ellipsis
                         )
                         Text(
-                            "Kirim EDP · ${state.totalQty} pcs · ${state.uniqueSku} SKU",
+                            "Transfer Order · ${state.totalQty} pcs · ${state.uniqueSku} SKU",
                             color = Color(0xB3FFFFFF), fontSize = 10.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
                         )
                     }

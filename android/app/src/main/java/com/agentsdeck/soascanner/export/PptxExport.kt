@@ -55,7 +55,7 @@ object PptxExport {
         content.append(
             textBox(
                 id = 2, x = MARGIN, y = 1524000L, cx = CONTENT_W, cy = 1005840L,
-                paragraphs = para(run("REKAP KIRIM EDP", 3600, true, "0F172A"), "l")
+                paragraphs = para(run("REKAP TRANSFER ORDER", 3600, true, "0F172A"), "l")
             )
         )
         content.append(
@@ -69,7 +69,7 @@ object PptxExport {
                 id = 4, x = MARGIN, y = 3383280L, cx = CONTENT_W, cy = 1371600L,
                 paragraphs = para(run("Dibuat: ${Formats.dateTime(data.tanggal)}", 1200, false, "64748B"), "l") +
                     para(run("${data.uniqueSku} SKU unik · ${data.totalQty} pcs total · ${data.logs.size} transaksi", 1200, false, "64748B"), "l") +
-                    para(run("Pendataan Kirim EDP — SOA Scanner", 1100, false, "94A3B8"), "l")
+                    para(run("Transfer Order — SOA Scanner", 1100, false, "94A3B8"), "l")
             )
         )
         content.append(

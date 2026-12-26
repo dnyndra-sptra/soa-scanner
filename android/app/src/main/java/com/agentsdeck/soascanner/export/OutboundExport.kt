@@ -34,7 +34,7 @@ object ExportNames {
     fun fileBase(judul: String, now: Long): String {
         val clean = judul.trim().lowercase(Locale.US)
             .replace(Regex("[^a-z0-9]+"), "_")
-            .trim('_').take(40).ifEmpty { "kirim_edp" }
+            .trim('_').take(40).ifEmpty { "transfer_order" }
         val t = Instant.ofEpochMilli(now).atZone(ZoneId.systemDefault())
         val stamp = String.format(Locale.US, "%04d%02d%02d_%02d%02d", t.year, t.monthValue, t.dayOfMonth, t.hour, t.minute)
         return "rekap_${clean}_$stamp"

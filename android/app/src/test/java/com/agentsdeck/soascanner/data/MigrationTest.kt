@@ -52,7 +52,7 @@ class MigrationTest {
 
             // tabel baru bisa dipakai
             val outbound = OutboundRepository(db)
-            val sid = outbound.createSession("Kirim EDP", true)
+            val sid = outbound.createSession("Transfer Order", true)
             val rec = outbound.recordScan(sid, "208405222")!!
             assertEquals("208405222", rec.log.skuId)
             db.productCacheDao().upsert(ProductCacheEntity("208405222", "SEULGI FLOWER POT", ProductCacheEntity.SOURCE_API, 5))

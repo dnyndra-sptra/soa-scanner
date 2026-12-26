@@ -31,7 +31,7 @@ abstract class AppDatabase : RoomDatabase() {
         @Volatile
         private var instance: AppDatabase? = null
 
-        /** v1 -> v2: tambah tabel modul Pendataan Kirim EDP (tabel fitur lama tidak disentuh). */
+        /** v1 -> v2: tambah tabel modul Transfer Order (tabel fitur lama tidak disentuh). */
         val MIGRATION_1_2 = object : Migration(1, 2) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL(

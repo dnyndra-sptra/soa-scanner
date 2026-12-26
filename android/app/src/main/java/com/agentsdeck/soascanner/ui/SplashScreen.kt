@@ -43,7 +43,7 @@ fun SplashScreen(onDone: () -> Unit) {
             Spacer(Modifier.height(14.dp))
             Text("SOA Scanner", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.3).sp)
             Spacer(Modifier.height(4.dp))
-            Text("Recek mutasi & pendataan kirim EDP", color = Color(0xBFFFFFFF), fontSize = 11.5.sp)
+            Text("Recek Transfer Order & Transfer Order", color = Color(0xBFFFFFFF), fontSize = 11.5.sp)
         }
     }
 }

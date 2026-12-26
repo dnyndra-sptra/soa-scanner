@@ -48,7 +48,7 @@ class OutboundExportTest {
             )
         }
         return OutboundExportData(
-            judul = "Kirim EDP 25 Des 2026, 13:05",
+            judul = "Transfer Order 25 Des 2026, 13:05",
             tanggal = 1766700000000L,
             rows = pivot,
             logs = logList
@@ -116,7 +116,7 @@ class OutboundExportTest {
             .forEach { assertTrue("missing $it", entries.containsKey(it)) }
         entries.values.forEach { parseXml(it) }
         val doc = String(entries["word/document.xml"]!!, Charsets.UTF_8)
-        assertTrue(doc.contains("REKAP KIRIM EDP"))
+        assertTrue(doc.contains("REKAP TRANSFER ORDER"))
         assertTrue(doc.contains("REKAP PER SKU"))
         assertTrue(doc.contains("LOG DETAIL"))
         assertTrue(doc.contains("w:type=\"page\""))
@@ -158,7 +158,7 @@ class OutboundExportTest {
         assertTrue(text.trimEnd().endsWith("%%EOF"))
         assertTrue(text.contains("/Count 3"))
         assertEquals(3, Regex("/Type /Page ").findAll(text).count())
-        assertTrue(text.contains("REKAP KIRIM EDP"))
+        assertTrue(text.contains("REKAP TRANSFER ORDER"))
         assertTrue(text.contains("Halaman 1 / 3"))
         assertTrue(text.contains("Halaman 2 / 3"))
         assertTrue(text.contains("Halaman 3 / 3"))
@@ -172,15 +172,15 @@ class OutboundExportTest {
     @Test
     fun file_names_are_sanitized_and_have_extension() {
         val now = 1766700000000L
-        val base = ExportNames.fileBase("Kirim EDP 25 Des", now)
-        assertTrue("unexpected: $base", base.matches(Regex("^rekap_kirim_edp_25_des_\\d{8}_\\d{4}$")))
-        val weird = ExportNames.fileBase("Kirim EDP — Store 10372!", now)
+        val base = ExportNames.fileBase("Transfer Order 25 Des", now)
+        assertTrue("unexpected: $base", base.matches(Regex("^rekap_transfer_order_25_des_\\d{8}_\\d{4}$")))
+        val weird = ExportNames.fileBase("Transfer Order — Store 10372!", now)
         assertTrue(Regex("^[a-z0-9_]+$").matches(weird))
         ExportFormat.entries.forEach { f ->
-            val name = ExportNames.fileName("Kirim EDP", f, now)
+            val name = ExportNames.fileName("Transfer Order", f, now)
             assertTrue(name.endsWith("." + f.ext))
             assertFalse(name.contains(" "))
         }
-        assertTrue(ExportNames.fileBase("!!!", now).startsWith("rekap_kirim_edp_"))
+        assertTrue(ExportNames.fileBase("!!!", now).startsWith("rekap_transfer_order_"))
     }
 }
