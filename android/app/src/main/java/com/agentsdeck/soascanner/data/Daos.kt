@@ -74,6 +74,9 @@ interface ItemDao {
 
     @Query("UPDATE transfer_items SET scanned_qty = 0 WHERE session_id = :sessionId")
     suspend fun resetScanned(sessionId: Long)
+
+    @Query("SELECT nama_produk FROM transfer_items WHERE sku_id = :sku COLLATE NOCASE AND TRIM(nama_produk) != '' ORDER BY id DESC LIMIT 1")
+    suspend fun findNameBySku(sku: String): String?
 }
 
 @Dao

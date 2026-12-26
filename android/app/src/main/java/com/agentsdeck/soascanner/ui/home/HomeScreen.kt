@@ -75,6 +75,7 @@ import com.agentsdeck.soascanner.util.Formats
 
 @Composable
 fun HomeScreen(
+    onBack: () -> Unit,
     onImport: () -> Unit,
     onOpenSession: (SessionSummary) -> Unit,
     onSettings: () -> Unit
@@ -90,17 +91,18 @@ fun HomeScreen(
         Column(Modifier.fillMaxWidth().background(Soa.White)) {
             Column(Modifier.fillMaxWidth().statusBarsPadding()) {
                 Row(
-                    Modifier.fillMaxWidth().height(58.dp).padding(start = 16.dp, end = 6.dp),
+                    Modifier.fillMaxWidth().height(58.dp).padding(start = 4.dp, end = 6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                    IconBtn(R.drawable.ic_back, "Kembali ke pilih modul", onBack, size = 46.dp, tint = Soa.Ink)
                     Image(
                         painter = painterResource(R.drawable.logo_gramedia),
                         contentDescription = "Gramedia",
-                        modifier = Modifier.height(19.dp).aspectRatio(264.6f / 45.46f),
+                        modifier = Modifier.height(18.dp).aspectRatio(264.6f / 45.46f),
                         colorFilter = ColorFilter.tint(Soa.Ink)
                     )
-                    Box(Modifier.padding(horizontal = 12.dp).size(1.dp, 22.dp).background(Soa.Line))
-                    Text("SOA Scanner", color = Soa.Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.2).sp)
+                    Box(Modifier.padding(horizontal = 10.dp).size(1.dp, 22.dp).background(Soa.Line))
+                    Text("Recek Mutasi", color = Soa.Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.2).sp)
                     Spacer(Modifier.weight(1f))
                     IconBtn(R.drawable.ic_sliders, "Pengaturan", onSettings, size = 48.dp, tint = Soa.Ink2)
                 }

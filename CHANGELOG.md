@@ -1,5 +1,21 @@
 # Riwayat Versi
 
+## 1.1.0 — 26 Desember 2026
+
+- **Modul baru: Pendataan Kirim EDP.** Layar awal kini menampilkan pilihan modul (**Recek Mutasi** / **Pendataan Kirim EDP**); alur dan data Recek Mutasi tidak diubah.
+- **Room v2 dengan `MIGRATION_1_2`:** tabel baru `outbound_sessions`, `outbound_logs`, `product_cache`; data Recek lama tetap utuh.
+- **Scan Kirim EDP:** quick +1 continuous scan, input qty manual & mode dus (`4 × 5 = 20`), input SKU manual, undo, riwayat, toggle **Tambahkan Nama Produk Otomatis** per sesi (default ON) di form sesi, layar Scan, dan Rekap.
+- **Auto-pivot:** `SUM(qty)` per `sku_id` + jumlah transaksi, urut `sku_id`, dengan normalisasi SKU (trim, nol depan aman, akhiran `.0` Excel dibuang).
+- **Lookup nama produk otomatis** via API SOA Mobile (tanpa login/captcha di aplikasi; Store Number, Entity, Endpoint dapat diubah di Pengaturan):
+  - cek `product_cache` dulu (`CACHED`); kalau belum ada → log `FALLBACK` + antrean async (dedupe per SKU, jeda 250 ms) → sukses `API_OK` + cache (`source = API`);
+  - gagal koneksi/5xx → banner non-blocking *"Lookup otomatis nonaktif sementara (pakai cache/manual)"* + tombol **Coba lagi** (jeda 20 dtk; 401/403 → 60 dtk);
+  - 404 → tidak di-cache, nama bisa diisi manual di Rekap; toggle OFF → status `OFF`;
+  - lookup diulang otomatis untuk SKU tanpa nama saat layar Scan dibuka lagi.
+- **Rekap Kirim EDP:** edit/isi nama produk per SKU, statistik (SKU unik, total pcs, transaksi, belum bernama), bagikan teks, tandai selesai / buka kembali (arsip Selesai).
+- **Export 4 format** (penulis native, tanpa library tambahan): `.xlsx` (sheet `Rekap` + `Log Detail`), `.docx` (tabel rekap + halaman log detail), `.pptx` (slide judul + tabel, maks. 13 baris/slide), `.pdf` (A4, header tabel berulang, `Halaman X / Y`). Bisa **Simpan ke File** (SAF) atau **Bagikan** (share sheet via `FileProvider`).
+- **Pengaturan:** bagian **Lookup Produk** (Store Number / Entity / Endpoint API), hapus semua data kini juga menghapus sesi Kirim EDP & cache.
+- **Tes:** 23 → **50 tes** (tambah `SkuNormalizerTest`, `OutboundTextTest`, `ProductLookupTest`, `OutboundRepositoryTest`, `MigrationTest`, `OutboundExportTest`; smoke test 2 alur). Berkas export divalidasi dengan openpyxl, python-docx, python-pptx, dan pypdf.
+
 ## 1.0.2 — 25 Desember 2026
 
 - **Impor EDP:** QTY yang bernilai negatif (mis. `-1`) otomatis dibaca positif (nilai absolut). Baris tidak lagi dianggap tidak valid, sehingga hitungan item siap impor benar dan tombol **Simpan & Mulai Scan** aktif. `no_urut` negatif juga dinormalkan.

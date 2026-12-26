@@ -20,6 +20,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -35,6 +37,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -60,9 +63,13 @@ fun SettingsScreen(onBack: () -> Unit) {
     val debounce by vm.debounceMs.collectAsStateWithLifecycle()
     val sound by vm.soundEnabled.collectAsStateWithLifecycle()
     val keepOn by vm.keepScreenOn.collectAsStateWithLifecycle()
+    val lookupStore by vm.lookupStoreNumber.collectAsStateWithLifecycle()
+    val lookupEntity by vm.lookupEntity.collectAsStateWithLifecycle()
+    val lookupBaseUrl by vm.lookupBaseUrl.collectAsStateWithLifecycle()
 
     var confirmReset by remember { mutableStateOf(false) }
     var deleteStep by remember { mutableIntStateOf(0) }
+    var editLookup by remember { mutableStateOf<LookupField?>(null) }
 
     SystemBars(darkStatusIcons = true)
 
@@ -104,6 +111,41 @@ fun SettingsScreen(onBack: () -> Unit) {
             }
 
             Spacer(Modifier.height(16.dp))
+            SectionLabel("Lookup Produk", right = "Pendataan Kirim EDP")
+            Spacer(Modifier.height(8.dp))
+            AppCard {
+                SettingValueRow(
+                    iconRes = R.drawable.ic_search,
+                    title = "Store Number",
+                    value = lookupStore,
+                    onClick = { editLookup = LookupField.STORE }
+                )
+                ThinDivider(color = Soa.LineSoft)
+                SettingValueRow(
+                    iconRes = R.drawable.ic_file,
+                    title = "Entity",
+                    value = lookupEntity,
+                    onClick = { editLookup = LookupField.ENTITY }
+                )
+                ThinDivider(color = Soa.LineSoft)
+                SettingValueRow(
+                    iconRes = R.drawable.ic_info,
+                    title = "Endpoint API",
+                    value = lookupBaseUrl,
+                    onClick = { editLookup = LookupField.BASE_URL }
+                )
+                ThinDivider(color = Soa.LineSoft)
+                Column(Modifier.padding(12.dp)) {
+                    Text("Tanpa login & captcha", color = Soa.Ink, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold)
+                    Spacer(Modifier.height(3.dp))
+                    Text(
+                        "Nama produk diambil dari API SOA Mobile berdasarkan SKU yang di-scan, lalu disimpan di cache lokal. Kalau offline / API gagal, scan tetap jalan memakai cache atau nama manual.",
+                        color = Soa.Muted, fontSize = 10.sp, lineHeight = 14.5.sp
+                    )
+                }
+            }
+
+            Spacer(Modifier.height(16.dp))
             SectionLabel("Order & Data")
             Spacer(Modifier.height(8.dp))
             AppCard {
@@ -128,13 +170,16 @@ fun SettingsScreen(onBack: () -> Unit) {
             Spacer(Modifier.height(8.dp))
             AppCard {
                 Column(Modifier.padding(12.dp)) {
-                    Text("Format file EDP", color = Soa.Ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    Text("Format file", color = Soa.Ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(3.dp))
-                    Text("Excel (.xlsx), CSV, dan Word (.docx — tabel pertama).", color = Soa.Muted, fontSize = 10.sp)
+                    Text(
+                        "Recek Mutasi: Excel (.xlsx), CSV, Word (.docx — tabel pertama).\nKirim EDP: export .xlsx, .docx, .pptx, .pdf.",
+                        color = Soa.Muted, fontSize = 10.sp, lineHeight = 14.5.sp
+                    )
                 }
                 ThinDivider(color = Soa.LineSoft)
                 Column(Modifier.padding(12.dp)) {
-                    Text("SOA Scanner 1.0.0", color = Soa.Ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    Text("SOA Scanner 1.1.0", color = Soa.Ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(3.dp))
                     Text("Offline-first · data tersimpan di perangkat ini.", color = Soa.Muted, fontSize = 10.sp)
                 }
@@ -172,7 +217,7 @@ fun SettingsScreen(onBack: () -> Unit) {
     when (deleteStep) {
         1 -> ConfirmDialog(
             title = "Hapus semua data order?",
-            message = "Semua transfer order, item, riwayat scan, dan catatan akan dihapus dari perangkat ini.",
+            message = "Semua transfer order (Recek Mutasi), sesi & log Pendataan Kirim EDP, dan cache nama produk akan dihapus dari perangkat ini.",
             confirmText = "Lanjutkan",
             onDismiss = { deleteStep = 0 },
             onConfirm = { deleteStep = 2 }
@@ -190,6 +235,125 @@ fun SettingsScreen(onBack: () -> Unit) {
                 }
             }
         )
+    }
+
+    val editing = editLookup
+    if (editing != null) {
+        SettingEditDialog(
+            title = when (editing) {
+                LookupField.STORE -> "Store Number"
+                LookupField.ENTITY -> "Entity"
+                LookupField.BASE_URL -> "Endpoint API"
+            },
+            label = when (editing) {
+                LookupField.STORE -> "Store Number"
+                LookupField.ENTITY -> "Entity (DATAAREAID)"
+                LookupField.BASE_URL -> "Endpoint API"
+            },
+            initial = when (editing) {
+                LookupField.STORE -> lookupStore
+                LookupField.ENTITY -> lookupEntity
+                LookupField.BASE_URL -> lookupBaseUrl
+            },
+            helper = when (editing) {
+                LookupField.STORE -> "Sama dengan kode toko / NIK login web"
+                LookupField.ENTITY -> "Default: gam"
+                LookupField.BASE_URL -> "Harus diakhiri /"
+            },
+            onDismiss = { editLookup = null },
+            onSave = { value ->
+                when (editing) {
+                    LookupField.STORE -> vm.setLookupStoreNumber(value)
+                    LookupField.ENTITY -> vm.setLookupEntity(value)
+                    LookupField.BASE_URL -> vm.setLookupBaseUrl(value)
+                }
+                editLookup = null
+                Toast.makeText(context, "Pengaturan lookup disimpan", Toast.LENGTH_SHORT).show()
+            }
+        )
+    }
+}
+
+private enum class LookupField { STORE, ENTITY, BASE_URL }
+
+@Composable
+private fun SettingValueRow(
+    iconRes: Int,
+    title: String,
+    value: String,
+    onClick: () -> Unit
+) {
+    Row(
+        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 11.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(painterResource(iconRes), null, Modifier.size(17.dp), tint = Soa.Ink2)
+        Spacer(Modifier.width(8.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, color = Soa.Ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+            Spacer(Modifier.height(2.dp))
+            Text(value, color = Soa.Muted, fontSize = 10.5.sp, maxLines = 2)
+        }
+        Spacer(Modifier.width(8.dp))
+        Icon(painterResource(R.drawable.ic_pencil), null, Modifier.size(14.dp), tint = Color(0xFF8091A5))
+    }
+}
+
+@Composable
+private fun SettingEditDialog(
+    title: String,
+    label: String,
+    initial: String,
+    helper: String,
+    onDismiss: () -> Unit,
+    onSave: (String) -> Unit
+) {
+    var value by remember(initial) { mutableStateOf(initial) }
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Column(
+            Modifier.fillMaxWidth().padding(horizontal = 20.dp)
+                .clip(RoundedCornerShape(18.dp)).background(Soa.White)
+                .padding(start = 16.dp, end = 16.dp, top = 17.dp, bottom = 16.dp)
+        ) {
+            Text(title, color = Soa.Ink, fontSize = 16.5.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.35).sp)
+            Spacer(Modifier.height(10.dp))
+            Text(label.uppercase(), color = Soa.Muted, fontSize = 9.5.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 0.75.sp)
+            Spacer(Modifier.height(6.dp))
+            OutlinedTextField(
+                value = value,
+                onValueChange = { value = it.replace("\n", " ").trim().take(160) },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                shape = RoundedCornerShape(11.dp),
+                textStyle = TextStyle(fontSize = 13.5.sp, color = Soa.Ink, fontWeight = FontWeight.SemiBold),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = Soa.Accent,
+                    unfocusedBorderColor = Soa.InputBorder,
+                    cursorColor = Soa.Accent,
+                    focusedContainerColor = Soa.White,
+                    unfocusedContainerColor = Soa.White,
+                    focusedTextColor = Soa.Ink,
+                    unfocusedTextColor = Soa.Ink
+                )
+            )
+            Spacer(Modifier.height(5.dp))
+            Text(helper, color = Soa.Muted, fontSize = 9.5.sp)
+            Spacer(Modifier.height(14.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlineButton("Batal", onDismiss, Modifier.weight(1f), height = 48.dp, fontSize = 12.5.sp)
+                PrimaryButton(
+                    text = "Simpan",
+                    onClick = { onSave(value) },
+                    modifier = Modifier.weight(1f),
+                    enabled = value.isNotBlank(),
+                    height = 48.dp,
+                    fontSize = 12.5.sp
+                )
+            }
+        }
     }
 }
 

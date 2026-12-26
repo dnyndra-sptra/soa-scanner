@@ -1,20 +1,27 @@
 # SOA Scanner
 
-**Aplikasi Android offline untuk operator packing** — scan barcode barang transfer order dari file EDP (`.xlsx`, `.csv`, `.docx`), cocokkan jumlahnya dengan kertas *continuous form*, lalu ceklis tanpa pindah-pindah baris.
+**Aplikasi Android untuk operator toko** — dua modul dalam satu aplikasi:
 
-Dipakai di satu HP Android di meja packing. Tanpa login, tanpa server, tanpa internet — semua order, item, dan riwayat scan tersimpan di SQLite lokal (Room).
+1. **Recek Mutasi** — cocokkan hasil scan dengan file EDP (`.xlsx`, `.csv`, `.docx`) dan ceklis kertas *continuous form*.
+2. **Pendataan Kirim EDP** — scan barang yang dikirim ke EDP tanpa file EDP, qty digabung otomatis per SKU (*auto-pivot*), nama produk dilengkapi otomatis dari API SOA Mobile, lalu diexport ke Excel, Word, PowerPoint, atau PDF.
 
-| Beranda — daftar transfer order | Rekap — ceklis kertas EDP |
+Tanpa login, tanpa server sendiri; semua data tersimpan di SQLite lokal (Room). Layar awal menampilkan pilihan modul — **Recek Mutasi** tetap sama seperti sebelumnya.
+
+| Layar awal — pilih modul | Pendataan Kirim EDP — sesi |
 | :---: | :---: |
-| ![Beranda](docs/screenshots/app-home.png) | ![Rekap](docs/screenshots/app-rekap.png) |
+| ![Pilih modul](docs/screenshots/outbound-start.png) | ![Sesi Kirim EDP](docs/screenshots/outbound-home.png) |
 
-| Layar scan (prototipe) | Input qty / mode dus (prototipe) |
+| Rekap Kirim EDP — auto-pivot | Layar scan Kirim EDP |
 | :---: | :---: |
-| ![Scan](docs/screenshots/prototype-scan.png) | ![Input qty](docs/screenshots/prototype-input-qty.png) |
+| ![Rekap Kirim EDP](docs/screenshots/outbound-rekap.png) | ![Scan Kirim EDP](docs/screenshots/outbound-scan.png) |
 
-> Dua gambar atas adalah render aplikasi Android asli. Dua gambar bawah berasal dari prototipe web (`prototype/`) karena kamera tidak bisa dirender di test runner. Semua layar prototipe: [`docs/screenshots/prototype-all.png`](docs/screenshots/prototype-all.png).
+| Recek Mutasi — beranda | Rekap Recek Mutasi |
+| :---: | :---: |
+| ![Beranda Recek](docs/screenshots/app-home.png) | ![Rekap Recek](docs/screenshots/app-rekap.png) |
 
-**Unduh:** [GitHub Releases — latest](https://github.com/dnyndra-sptra/soa-scanner/releases/latest) · `SOAScanner-1.0.2.apk` · ± 31,7 MB · Android 8.0+
+> Tangkapan layar adalah render aplikasi Android asli lewat Robolectric. Di layar scan, area kamera tidak bisa dirender di test runner (di HP kamera aktif normal). Tangkapan prototipe web lama: [`docs/screenshots/prototype-all.png`](docs/screenshots/prototype-all.png).
+
+**Unduh:** [GitHub Releases — latest](https://github.com/dnyndra-sptra/soa-scanner/releases/latest) · `SOAScanner-1.1.0.apk` · ± 32 MB · Android 8.0+
 
 ---
 
@@ -22,42 +29,82 @@ Dipakai di satu HP Android di meja packing. Tanpa login, tanpa server, tanpa int
 
 1. [Fitur](#1-fitur)
 2. [Pasang di HP](#2-pasang-di-hp)
-3. [Format file EDP & pemetaan kolom](#3-format-file-edp--pemetaan-kolom)
-4. [Alur pemakaian](#4-alur-pemakaian)
-5. [Mesin scanner & umpan balik](#5-mesin-scanner--umpan-balik)
-6. [Rekap, catatan, dan arsip](#6-rekap-catatan-dan-arsip)
-7. [Data & privasi](#7-data--privasi)
-8. [Struktur proyek](#8-struktur-proyek)
-9. [Build sendiri](#9-build-sendiri)
-10. [Uji otomatis](#10-uji-otomatis)
-11. [Prototipe web](#11-prototipe-web)
-12. [Riwayat versi](#12-riwayat-versi)
-13. [Lisensi & kredit](#13-lisensi--kredit)
+3. [Modul Recek Mutasi](#3-modul-recek-mutasi)
+4. [Modul Pendataan Kirim EDP](#4-modul-pendataan-kirim-edp)
+5. [Data & privasi](#5-data--privasi)
+6. [Struktur proyek](#6-struktur-proyek)
+7. [Build sendiri](#7-build-sendiri)
+8. [Uji otomatis](#8-uji-otomatis)
+9. [Prototipe web](#9-prototipe-web)
+10. [Riwayat versi](#10-riwayat-versi)
+11. [Lisensi & kredit](#11-lisensi--kredit)
 
 ---
 
 ## 1. Fitur
 
-**Import file EDP**
-- Format `.xlsx`, `.csv`, dan `.docx` (tabel pertama), dipilih lewat pemilih file Android (penyimpanan HP, WhatsApp, Google Drive).
-- Deteksi otomatis baris header dan pemetaan kolom: `NO` (opsional), `ID`, `NAMA PRODUK`, `QTY` — case-insensitive, alias Indonesia/Inggris.
-- Pratinjau 3–5 baris pertama, dropdown untuk koreksi manual jika deteksi meleset, hitungan "item siap diimpor" sebelum menyimpan.
-- Normalisasi wajib: `sku_id` selalu String (nol di depan seperti `0012345` tidak hilang; akhiran `.0` dari sel numerik Excel dibuang; notasi ilmiah diubah ke angka biasa).
-- QTY negatif dari EDP (mis. `-1`) otomatis dibaca positif (`1`). Baris kosong, baris tanpa SKU, dan baris footer `TOTAL` dilewati. `no_urut` otomatis 1..N bila kolom `NO` tidak ada.
+**Layar awal (pilih modul)**
+- Logo Gramedia + judul **SOA Scanner**, tanpa login. Dua kartu modul: **Recek Mutasi** dan **Pendataan Kirim EDP**.
+- Ikon pengaturan di kanan atas: debounce scanner, bunyi & getar, layar tetap menyala, konfigurasi Lookup Produk, reset order aktif, hapus semua data.
 
-**Scan cepat & packing**
-- Kamera belakang continuous scan memakai CameraX + Google ML Kit Barcode Scanning mode *bundled* — tidak perlu unduh model, jalan offline.
-- Format barcode: Code 128, Code 39, Code 93, EAN-13, EAN-8, UPC-A, UPC-E, ITF, Codabar, QR Code.
-- **Quick +1**: setiap barcode terbaca menambah `scanned_qty + 1` dan langsung tersimpan (satu transaksi Room: update item + insert log).
-- Debounce barcode yang sama: default 1200 ms (opsi 800 / 1200 / 2000 ms di Pengaturan).
-- Ketuk layar kamera untuk fokus di titik itu (AF/AE) — berguna untuk tag harga kecil / jarak dekat. Tersedia juga senter, jeda/lanjutkan kamera, dan layar tetap menyala.
-- **Cari Manual** (ID atau sebagian nama produk) untuk barcode rusak/tertutup.
-- **Input Qty / Mode Dus**: tambah langsung (mis. `+20`) atau perkalian dus (`4 dus × 5 = +20`, tersimpan `multiplier_detail = "4x5"`).
-- **Undo sticky** selalu tampil di layar Scan; membatalkan log terakhir dan mengurangi qty item terkait.
-- **Riwayat Scan**: terbaru di atas — jam, `#no_urut`, SKU, nama, `+qty` / `+20 (4x5)`, dan tombol hapus per baris.
-- SKU yang tidak ada di EDP tercatat sebagai `TIDAK_DI_LIST` (tidak menambah target item lain); SKU duplikat di EDP diarahkan ke baris pertama yang statusnya belum `PAS`.
+**Modul Recek Mutasi (lama — alur tetap sama)**
+- Import file EDP `.xlsx`, `.csv`, `.docx` (tabel pertama) lewat pemilih file Android; deteksi otomatis header & kolom (alias Indonesia/Inggris) + pratinjau 3–5 baris + koreksi manual.
+- Normalisasi: `sku_id` selalu String (nol depan aman, akhiran `.0` Excel dibuang, notasi ilmiah diubah); QTY negatif (`-1`) dibaca positif; baris footer/kosong dilewati; `no_urut` otomatis 1..N bila kolom `NO` tidak ada.
+- Scan continuous CameraX + ML Kit *bundled* (offline), quick +1, debounce barcode, tap-to-focus, senter, jeda kamera; cari manual, input qty / mode dus, undo sticky, riwayat scan.
+- Rekap urut kertas EDP, filter status, catatan, ceklis kertas, bagikan ringkasan teks, tandai selesai/arsip, buka kembali, ganti nama order.
 
-**Status & umpan balik**
+**Modul Pendataan Kirim EDP (baru di 1.1.0)**
+- Buat sesi (judul opsional, default tanggal & jam) + toggle **Tambahkan Nama Produk Otomatis** (default ON, bisa diubah kapan saja di form sesi, layar Scan, dan Rekap).
+- Scan continuous + quick +1, input qty banyak sekaligus, mode dus (`4 × 5 = +20`), input SKU manual, undo sticky, riwayat scan.
+- **Auto-pivot**: `SUM(qty)` per `sku_id` + jumlah transaksi, urut `sku_id`.
+- **Lookup nama produk** otomatis dari API SOA Mobile (async, antre, cache lokal, fallback aman — detail di [bagian 4](#4-modul-pendataan-kirim-edp)).
+- Edit/isi nama produk manual per SKU di layar Rekap.
+- **Export 4 format**: `.xlsx` (sheet `Rekap` + `Log Detail`), `.docx`, `.pptx` (paginasi otomatis), `.pdf` (paginasi otomatis + header tabel berulang). Bisa **Simpan ke File** (pemilih dokumen Android) atau **Bagikan** (share sheet via `FileProvider`).
+- Bagikan ringkasan teks (WhatsApp/email), tandai sesi selesai → arsip Selesai, buka kembali.
+
+---
+
+## 2. Pasang di HP
+
+1. Buka halaman [Releases](https://github.com/dnyndra-sptra/soa-scanner/releases/latest), unduh `SOAScanner-1.1.0.apk`.
+2. Buka file APK, izinkan **Instal aplikasi tidak dikenal** untuk Chrome / File Manager bila diminta.
+3. Buka **SOA Scanner**, izinkan **kamera** saat diminta. Kalau ditolak, scanner otomatis memakai mode manual (input SKU + qty) — tidak crash.
+4. Pilih modul di layar awal. Untuk Kirim EDP: **Buat Sesi Baru** → **Mulai Scan** → scan → **Rekap** → **Export**.
+
+Update versi cukup memasang APK baru di atas aplikasi lama (keystore sama, data tetap tersimpan). Update 1.0.x → 1.1.0 menjalankan migrasi Room 1 → 2 otomatis; order Recek Mutasi lama tetap utuh. Butuh **Android 8.0 (API 26)** atau lebih baru.
+
+Izin di APK: `CAMERA`, `VIBRATE` (plus `INTERNET`/`ACCESS_NETWORK_STATE` bawaan library ML Kit). Izin internet dipakai juga untuk lookup nama produk; aplikasi tidak punya akun/server sendiri dan tidak mengirim data order ke mana pun selain query SKU ke API lookup.
+
+---
+
+## 3. Modul Recek Mutasi
+
+Alias header file EDP yang dikenali (dinormalkan: huruf kecil, spasi & simbol diabaikan):
+
+| Kolom | Alias |
+| :--- | :--- |
+| `no_urut` | `no`, `no.`, `urut`, `baris`, `#`, `number` |
+| `sku_id` | `id`, `kode`, `sku`, `barcode`, `item id`, `kode barang`, `plu`, `id barang`, `part number` |
+| `nama_produk` | `nama`, `nama produk`, `nama barang`, `deskripsi`, `item`, `produk`, `description` |
+| `target_qty` | `qty`, `jumlah`, `jml`, `target`, `total`, `pcs`, `quantity` |
+
+Aturan normalisasi saat import:
+
+- **SKU selalu teks** — `0012345` tetap `0012345`; `12345.0` dari Excel menjadi `12345`; `9.1234E7` menjadi `91234000`; awalan `'` dari Excel dibuang.
+- **QTY** diambil angkanya, dibulatkan ke bilangan bulat terdekat; nilai **negatif dibaca positif** (mis. `-1` → `1`, `-24 pcs` → `24`). Nilai `0` atau bukan angka dianggap tidak valid.
+- Baris tanpa SKU, baris `TOTAL` / `SUBTOTAL` / `GRAND TOTAL` / `JUMLAH`, dan baris kosong dilewati.
+- Jika kolom `NO` tidak dipetakan (atau nilainya ≤ 0), nomor urut dibuat otomatis 1..N sesuai urutan baris data.
+- Jika satu SKU muncul di lebih dari satu baris, scan diarahkan ke baris pertama yang belum `PAS`; jika semua sudah `PAS`, ke baris pertama (status menjadi `LEBIH`).
+
+File `.docx` dibaca dari tabel pertama pada `word/document.xml` (tanpa library berat). File `.xlsx` dibaca streaming per sel (shared strings, inline string, angka, formula cached value).
+
+**Scanner & umpan balik**
+
+- CameraX `Preview` + `ImageAnalysis` (target 1920×1080, `KEEP_ONLY_LATEST`) + ML Kit `barcode-scanning` bundled (Code 128/39/93, EAN-13/8, UPC-A/E, ITF, Codabar, QR).
+- Kelas `BarcodeDebouncer` (default 1200 ms, opsi 800/1200/2000) — diuji terpisah di `BarcodeDebouncerTest`.
+- Tap layar kamera → `FocusMeteringAction` AF+AE di titik sentuh; senter; jeda/lanjutkan; layar tetap menyala.
+- `ToneGenerator` + `VibrationEffect` dengan pola berbeda untuk KURANG, PAS, LEBIH, dan TIDAK DI LIST.
+- Setiap scan = satu transaksi atomik Room (update `transfer_items.scanned_qty` + insert `scan_logs`).
 
 | Status | Kondisi | Warna | Audio & getar |
 | :--- | :--- | :--- | :--- |
@@ -67,100 +114,91 @@ Dipakai di satu HP Android di meja packing. Tanpa login, tanpa server, tanpa int
 | `LEBIH` | `scanned > target` | Merah `#DC2626` | 2× beep cepat + getar ganda |
 | `TIDAK_DI_LIST` | SKU tidak ada di order | Ungu `#7E22CE` | 1× nada error rendah + getar panjang |
 
-**Rekap & arsip**
-- Daftar default urut `no_urut` kertas EDP (`#1`, `#2`, …) supaya operator tidak melompat-lompat saat mencentang kertas fisik.
-- Filter cepat: `Semua` · `Belum` · `Kurang` · `Lebih` · `Pas` · `Tidak di List`.
-- Catatan singkat per item (maks. 200 karakter) dan checkbox `Sudah diceklis di kertas EDP`.
-- **Bagikan Ringkasan Selisih** (teks siap kirim WhatsApp/EDP) dan **Tandai Selesai** dengan dialog konfirmasi 2 langkah + checkbox kertas EDP.
-- Order selesai masuk arsip di Beranda dan bisa dibuka kembali kapan pun (`Buka Kembali`).
-- Nama order bisa diganti (maks. 40 karakter) tanpa mengubah item, qty, atau log.
-
-**Pengaturan**
-- Debounce barcode, bunyi & getar, layar tetap menyala (khusus layar Scan), reset order aktif, dan hapus semua data order (konfirmasi 2 langkah).
+Alur: **Import File EDP** → koreksi pemetaan → **Simpan & Mulai Scan** → scan/input → **Rekap →** (catatan, ceklis kertas, bagikan ringkasan, tandai selesai). Kertas *continuous form* tetap dokumen resmi yang diceklis manual.
 
 ---
 
-## 2. Pasang di HP
+## 4. Modul Pendataan Kirim EDP
 
-1. Buka halaman [Releases](https://github.com/dnyndra-sptra/soa-scanner/releases/latest) di HP Android, unduh `SOAScanner-1.0.2.apk`.
-2. Buka file APK. Jika diminta, izinkan **Instal aplikasi tidak dikenal** untuk Chrome / File Manager.
-3. Buka **SOA Scanner**, izinkan **kamera** saat diminta. Kamera boleh ditolak — Cari Manual dan Input Qty tetap bisa dipakai.
-4. Tap **+ Import File EDP**, pilih file `.xlsx` / `.csv` / `.docx`, periksa pemetaan kolom, lalu **Simpan & Mulai Scan**.
+### Alur pengguna
 
-Update versi cukup dengan memasang APK baru di atas aplikasi lama (tanda tangan sama, data tetap tersimpan). Butuh **Android 8.0 (API 26)** atau lebih baru.
+1. **Layar awal → Pendataan Kirim EDP** → daftar sesi (Aktif / Selesai) + riwayat sesi lama.
+2. **Buat Sesi Baru** → judul opsional (default `Kirim EDP <tanggal>, <jam>`) + toggle **Tambahkan Nama Produk Otomatis** (default ON) → **Mulai Scan**.
+3. **Layar Scan**: kamera continuous scan, quick +1, `Undo`, `Input Qty / Dus` (untuk SKU terakhir atau input SKU manual), `Riwayat`, `Rekap →`. Toggle lookup juga tersedia di panel atas layar.
+4. **Layar Rekap**: auto-pivot per SKU (urut SKU), statistik SKU unik / total pcs / transaksi / belum bernama, ketuk baris untuk mengisi atau mengubah nama produk, `Bagikan Teks`, `Export`, dan tombol bendera untuk **Tandai Selesai** / **Buka Kembali**.
+5. **Export**: pilih format → `Simpan ke File` (SAF `ACTION_CREATE_DOCUMENT`) atau `Bagikan` (share sheet via `FileProvider`, berkas di `cacheDir/exports/`).
 
-Izin yang tercantum di APK: `CAMERA` dan `VIBRATE`. Library ML Kit membawa izin `INTERNET` / `ACCESS_NETWORK_STATE` bawaan — aplikasi tidak punya kode jaringan dan tidak mengirim data order.
+### Auto-pivot
 
----
+```sql
+SELECT
+  sku_id,
+  COALESCE(MAX(NULLIF(TRIM(nama_produk), '')), '-') AS nama_produk,
+  SUM(qty) AS total_qty,
+  COUNT(*) AS jumlah_transaksi
+FROM outbound_logs
+WHERE session_id = :sessionId
+GROUP BY sku_id
+ORDER BY sku_id ASC
+```
 
-## 3. Format file EDP & pemetaan kolom
+`sku_id` dinormalisasi dengan `SkuNormalizer`: trim, buang awalan apostrof Excel, buang akhiran `.0` (mis. `12345.0` → `12345`); nol di depan tetap dipertahankan.
 
-Alias header yang dikenali (dinormalkan: huruf kecil, spasi & simbol diabaikan):
+### Lookup nama produk otomatis
 
-| Kolom | Alias |
+- **Saat SKU masuk** (scan atau input manual): cek `product_cache` dulu.
+  - cache ada → log memakai nama cache, status `CACHED`, tidak ada panggilan API.
+  - cache belum ada → log memakai nama dari log sebelumnya / riwayat *Recek Mutasi* (jika ada) dengan status `FALLBACK`, lalu SKU masuk antrean lookup **async** (scan tidak pernah menunggu).
+- **Antrean** (`OutboundScanViewModel`): dedupe per SKU per sesi, satu worker berurutan, jeda 250 ms antar request agar tidak membanjiri server. Saat layar Scan dibuka lagi, SKU yang masih `FALLBACK`/`OFF` tanpa nama otomatis di-lookup ulang.
+- **Sukses** → nama disimpan ke `product_cache` (`source = "API"`) dan semua log `FALLBACK`/`OFF` untuk SKU itu di sesi diperbarui → status `API_OK`.
+- **Gagal** (timeout/IOException/HTTP 5xx) → banner non-blocking *"Lookup otomatis nonaktif sementara (pakai cache/manual)"* + tombol **Coba lagi**; antrean berhenti sementara 20 detik. **401/403** → banner sama, jeda 60 detik. Scan & export tetap jalan.
+- **404 / tidak ketemu** → SKU tidak di-cache; tetap `FALLBACK`, nama bisa diisi manual di Rekap.
+- **Toggle OFF** → log baru berstatus `OFF` (nama hanya dari cache/riwayat), tidak ada panggilan API. Menyalakan toggle lagi otomatis me-retry SKU yang belum bernama.
+- **Tanpa login & captcha di aplikasi** — tidak ada username, password, atau captcha yang disimpan di APK. Store Number, Entity, dan Endpoint API dapat diubah di **Pengaturan → Lookup Produk** (default mengikuti konfigurasi toko).
+- Parser memilih hasil yang `ITEMID`/`BARCODE`-nya persis sama dengan SKU yang di-scan; bila hanya ada satu hasil, hasil itu dipakai; bila ambigu (banyak hasil tanpa yang persis sama) dianggap tidak ketemu (tidak menebak nama). Nama diambil dari `DESCRIPTION`, fallback ke `NAME`.
+
+| `lookup_status` | Arti |
 | :--- | :--- |
-| `no_urut` | `no`, `no.`, `urut`, `baris`, `#`, `number` |
-| `sku_id` | `id`, `kode`, `sku`, `barcode`, `item id`, `kode barang`, `plu`, `id barang`, `part number` |
-| `nama_produk` | `nama`, `nama produk`, `nama barang`, `deskripsi`, `item`, `produk`, `description` |
-| `target_qty` | `qty`, `jumlah`, `jml`, `target`, `total`, `pcs`, `quantity` |
+| `CACHED` | Nama dari `product_cache` (tanpa request API) |
+| `API_OK` | Nama hasil lookup API (atau sudah diperbarui dari API) |
+| `FALLBACK` | Belum ada nama API; memakai nama riwayat/log lain atau menunggu antrean / isi manual |
+| `OFF` | Toggle nama otomatis dimatikan untuk sesi ini |
 
-Aturan normalisasi yang dipakai saat import:
+### Export 4 format
 
-- **SKU selalu teks** — `0012345` tetap `0012345`; `12345.0` dari Excel menjadi `12345`; `9.1234E7` menjadi `91234000`; awalan `'` dari Excel dibuang.
-- **QTY** diambil angkanya, dibulatkan ke bilangan bulat terdekat; nilai **negatif dibaca positif** (mis. `-1` → `1`, `-24 pcs` → `24`). Nilai `0` atau bukan angka dianggap tidak valid.
-- Baris tanpa SKU, baris `TOTAL` / `SUBTOTAL` / `GRAND TOTAL` / `JUMLAH`, dan baris kosong dilewati.
-- Jika kolom `NO` tidak dipetakan (atau nilainya ≤ 0), nomor urut dibuat otomatis 1..N sesuai urutan baris data.
-- Jika satu SKU muncul di lebih dari satu baris, scan diarahkan ke baris pertama yang belum `PAS`; jika semua sudah `PAS`, ke baris pertama (status menjadi `LEBIH`).
+Semua penulis ditulis native (OOXML/PDF minimal, tanpa library tambahan) dan diuji dengan pembaca standar (openpyxl, python-docx, python-pptx, pypdf):
 
-File `.docx` dibaca dari tabel pertama pada `word/document.xml` (tanpa library berat). File `.xlsx` dibaca streaming per sel (shared strings, inline string, angka, dan formula cached value).
+| Format | Isi | Catatan |
+| :--- | :--- | :--- |
+| `.xlsx` | Sheet `Rekap` (NO, SKU ID, NAMA PRODUK, TOTAL QTY, JUMLAH TRANSAKSI) + sheet `Log Detail` (NO, WAKTU, SKU ID, NAMA, QTY, MODE, MULTIPLIER, LOOKUP STATUS) | Header beku (`freeze pane`), qty bertipe numerik |
+| `.docx` | Judul + tabel Rekap per SKU + halaman **Log Detail** | Header tabel diulang di halaman berikutnya (`tblHeader`) |
+| `.pptx` | 1 slide judul + slide tabel Rekap | Maks. 13 baris data per slide, nomor `Halaman X / Y` |
+| `.pdf` | Rekap per SKU + Log Detail (A4) | Header tabel berulang tiap halaman, footer `Halaman X / Y`, teks ASCII aman |
 
----
+Nama file: `rekap_<judul-disanitasi>_<yyyyMMdd_HHmm>.<ext>`. Kolom `MODE` = `SCAN` / `MANUAL` / `MULTIPLIER` (detail dus mis. `4x5`).
 
-## 4. Alur pemakaian
+### Skema Room (v2) & migrasi
 
-1. **Beranda** → `+ Import File EDP` → pilih file → cek pemetaan & pratinjau → `Simpan & Mulai Scan`.
-2. **Layar Scan** → arahkan kamera ke barcode. Setiap scan langsung menambah qty dan tersimpan.
-3. Butuh koreksi? Tap kartu item terakhir (atau `Cari Manual`) → `Input Qty / Dus` → simpan. Salah scan? `Undo` atau hapus baris tertentu di `Riwayat`.
-4. **Rekap →** untuk melihat semua item urut kertas EDP, mengisi catatan, dan mencentang `Sudah diceklis di kertas EDP`.
-5. `Bagikan Ringkasan` untuk laporan selisih, atau `Tandai Selesai` → order pindah ke arsip **Selesai** di Beranda.
+Tabel baru — terpisah dari tabel Recek Mutasi:
 
-Kertas *continuous form* dari EDP tetap menjadi dokumen resmi dan diceklis manual setelah semua barang selesai di-scan.
+- `outbound_sessions`: `id`, `judul`, `auto_lookup_enabled` (Boolean), `tanggal_buat`, `status` (`AKTIF`/`SELESAI`).
+- `outbound_logs`: `id`, `session_id` (FK CASCADE), `sku_id` (indexed), `nama_produk` (nullable), `lookup_status`, `qty`, `input_mode`, `multiplier_detail`, `timestamp`; index `(session_id)` dan `(sku_id)`.
+- `product_cache`: `sku_id` (PK), `nama_produk`, `source` (`API`/`IMPORT`/`TRANSFER`), `updated_at`.
 
----
-
-## 5. Mesin scanner & umpan balik
-
-- **Preview + analisis**: CameraX `Preview` + `ImageAnalysis` (target 1920×1080, `KEEP_ONLY_LATEST`) + ML Kit `barcode-scanning` bundled 17.3.0.
-- **Debounce**: kelas `BarcodeDebouncer` — barcode yang sama dihitung lagi setelah jeda (default 1200 ms); nilai berbeda langsung diproses. Logika ini diuji terpisah di `BarcodeDebouncerTest`.
-- **Fokus**: tap di layar kamera memicu `FocusMeteringAction` AF+AE di titik sentuh.
-- **Utilitas**: senter, jeda/lanjutkan kamera, cari manual, input qty manual/mode dus, undo, riwayat.
-- **Audio & getar**: `ToneGenerator` + `VibrationEffect` dengan pola berbeda untuk KURANG, PAS, LEBIH, dan TIDAK DI LIST (bisa dimatikan di Pengaturan).
-- **Anti hilang data**: setiap scan = satu transaksi atomik Room (update `transfer_items.scanned_qty` + insert `scan_logs`), tanpa tombol simpan.
-- Kamera hanya dirender di perangkat fisik; test otomatis memakai Robolectric sehingga tidak menguji jalur kamera.
+`AppDatabase` naik ke versi 2 dengan `MIGRATION_1_2` (CREATE TABLE/INDEX untuk 3 tabel di atas). Data `sessions`, `transfer_items`, `scan_logs` tidak disentuh; diuji di `MigrationTest`.
 
 ---
 
-## 6. Rekap, catatan, dan arsip
+## 5. Data & privasi
 
-- Default urut nomor kertas EDP, filter status di atas daftar, dan header kolom `CEKLIS KERTAS` / `SCAN / TARGET`.
-- Setiap baris: checkbox ceklis kertas, nomor urut, nama produk, SKU, `scanned / target`, badge status, dan catatan (jika ada).
-- Tab `Tidak di List` menampilkan barcode yang pernah di-scan tapi tidak ada di EDP; baris bisa dihapus (qty tidak menambah target).
-- Tap baris untuk membuka **Catatan Item**: catatan (≤ 200 karakter), checkbox ceklis, dan tombol `Input Qty / Dus`.
-- **Bagikan Ringkasan** membuat teks ringkasan (nama order, jumlah item PAS/KURANG/LEBIH/BELUM, daftar selisih) dan membuka share sheet Android — siap dikirim ke WhatsApp EDP.
-- **Tandai Selesai** menampilkan ringkasan status + peringatan bila masih ada item berselisih/belum di-scan + checkbox `Kertas EDP sudah diceklis manual`; tombol aktif setelah dicentang. Order selesai berstatus `SELESAI` dan bisa dibuka kembali.
+- **Lokal sepenuhnya** untuk data transaksi: database Room (`soa_scanner.db`) di penyimpanan internal aplikasi; `allowBackup="false"`.
+- Tabel Recek: `sessions`, `transfer_items`, `scan_logs`. Tabel Kirim EDP: lihat bagian 4.
+- Tidak ada login, akun, atau telemetri buatan aplikasi. Satu-satunya panggilan jaringan adalah lookup nama produk: mengirim `StoreNumber`, `Entity`, dan SKU yang di-scan ke endpoint API yang dikonfigurasi di Pengaturan (dapat dimatikan lewat toggle atau dengan mengganti endpoint).
+- **Pengaturan → Hapus semua data order** membersihkan kedua modul sekaligus (order Recek, sesi/log Kirim EDP, dan `product_cache`) dengan konfirmasi 2 langkah. **Reset order aktif** hanya untuk order Recek Mutasi.
 
 ---
 
-## 7. Data & privasi
-
-- **Lokal sepenuhnya**: database Room (`soa_scanner.db`) di penyimpanan internal aplikasi; `allowBackup="false"`.
-- Tabel: `sessions`, `transfer_items` (FK cascade ke sesi), `scan_logs` (FK cascade ke sesi, `transfer_item_id` nullable untuk `TIDAK_DI_LIST`).
-- Tidak ada login, tidak ada akun, tidak ada telemetri buatan aplikasi, dan kode aplikasi tidak membuka koneksi jaringan.
-- Data bisa dihapus lewat **Pengaturan → Hapus semua data order** (konfirmasi 2 langkah) atau dengan uninstall aplikasi. **Reset order aktif** mengembalikan semua qty ter-scan ke 0 tanpa menghapus item/target.
-
----
-
-## 8. Struktur proyek
+## 6. Struktur proyek
 
 ```text
 .
@@ -168,18 +206,23 @@ Kertas *continuous form* dari EDP tetap menjadi dokumen resmi dan diceklis manua
 │   ├── app/build.gradle.kts
 │   └── app/src/
 │       ├── main/java/com/agentsdeck/soascanner/
-│       │   ├── data/               Room (entities, DAO, database, repository, settings)
+│       │   ├── data/               Room: entities, DAO, database (v2 + MIGRATION_1_2),
+│       │   │                       TransferRepository (Recek), OutboundRepository (Kirim EDP),
+│       │   │                       SettingsRepository (termasuk konfigurasi lookup)
 │       │   ├── importer/           Parser EDP (.xlsx/.csv/.docx) + analisis & pemetaan kolom
-│       │   ├── model/              ItemStatus (BELUM/KURANG/PAS/LEBIH/TIDAK_DI_LIST)
-│       │   ├── ui/                 Home, Import, Scan, Rekap, Pengaturan, komponen, tema
-│       │   ├── util/               Format tanggal/angka + SummaryBuilder (Formats.kt)
+│       │   ├── lookup/             ProductLookupClient + ProductSearchParser (API nama produk)
+│       │   ├── export/             XlsxExport, DocxExport, PptxExport, PdfExport, ExportWriter
+│       │   ├── model/              ItemStatus
+│       │   ├── ui/                 start/, home/, importflow/, scan/, rekap/, outbound/, settings/, components/, theme/
+│       │   ├── util/               Formats, SummaryBuilder, OutboundSummaryText, SkuNormalizer
 │       │   ├── MainActivity.kt
-│       │   └── SoaApp.kt           Application + container manual (DB, repo, settings)
-│       ├── main/res/               Ikon vektor, font Inter, logo & launcher icon
-│       └── test/                   23 tes JVM (JUnit, Robolectric, smoke test Compose)
+│       │   └── SoaApp.kt           Application + container manual (DB, repo, settings, lookup client)
+│       ├── main/res/               Ikon vektor, font Inter, logo & launcher icon, xml/file_paths.xml
+│       └── test/                   50 tes JVM (JUnit, Robolectric, smoke test Compose)
 ├── prototype/                      Prototipe web (generator Python → satu file HTML)
 ├── docs/
 │   ├── PRD-SOA-Scanner-Android-v3.md
+│   ├── PRD-SOA-Scanner-Fitur-Pendataan-EDP-Final.md
 │   └── screenshots/
 ├── CHANGELOG.md
 └── LICENSE
@@ -189,9 +232,9 @@ Arsitektur: MVVM + Repository, StateFlow untuk reaktivitas UI. Satu module `app`
 
 ---
 
-## 9. Build sendiri
+## 7. Build sendiri
 
-Prasyarat: **JDK 17**, **Android SDK** platform 35 + build-tools 35.0.0 (`ANDROID_HOME` / `ANDROID_SDK_ROOT` mengarah ke SDK), dan Gradle wrapper 8.9 (otomatis diunduh `./gradlew`).
+Prasyarat: **JDK 17**, **Android SDK** platform 35 + build-tools 35.0.0 (`ANDROID_HOME` / `ANDROID_SDK_ROOT` mengarah ke SDK), Gradle wrapper 8.9 (otomatis diunduh `./gradlew`).
 
 ```bash
 cd android
@@ -224,30 +267,36 @@ EOF
 
 ---
 
-## 10. Uji otomatis
+## 8. Uji otomatis
 
-23 tes JVM lulus tanpa perangkat/emulator:
+50 tes JVM lulus tanpa perangkat/emulator:
 
 | Berkas | Tes | Cakupan |
 | :--- | :---: | :--- |
 | `importer/EdpParserTest` | 12 | CSV/XLSX/DOCX, deteksi header, alias kolom, SKU nol depan, QTY negatif → positif, footer & baris kosong, pratinjau |
-| `data/TransferRepositoryTest` | 5 | Quick +1, duplikat SKU, mode dus + undo + hapus log, catatan/ceklis/rename/selesai/reset/hapus semua, nama order dari nama file |
+| `data/TransferRepositoryTest` | 5 | Recek: quick +1, duplikat SKU, mode dus + undo + hapus log, catatan/ceklis/rename/selesai/reset/hapus semua |
 | `ui/scan/BarcodeDebouncerTest` | 3 | Scan pertama, jendela debounce, barcode berbeda, debounce dapat diubah |
-| `util/SummaryBuilderTest` | 1 | Format ringkasan selisih |
-| `AppSmokeTest` | 1 | Splash → Beranda → Import (Robolectric + Compose UI test) |
-| `ResourcesSmokeTest` | 1 | Semua drawable vektor & font inter bisa dimuat |
+| `util/SummaryBuilderTest` | 1 | Format ringkasan selisih Recek |
+| `util/SkuNormalizerTest` | 4 | Trim, nol depan, akhiran `.0`, apostrof Excel, SKU non-numerik, qty negatif |
+| `util/OutboundTextTest` | 1 | Ringkasan teks Kirim EDP |
+| `lookup/ProductLookupTest` | 8 | Parser respons API (exact match item ID/barcode, hasil tunggal, ambigu, 404/401/403/5xx, JSON rusak), payload & URL client via transport stub |
+| `data/OutboundRepositoryTest` | 7 | Auto-pivot (SUM + count, urut SKU), cache → CACHED, fallback riwayat Recek, `applyLookup` → API_OK + cache, toggle OFF/ON, manual/mode dus/undo/hapus log, edit nama, selesai, deleteAll |
+| `data/MigrationTest` | 1 | Migrasi Room 1 → 2: data Recek lama utuh, tabel Kirim EDP baru bisa dipakai |
+| `export/OutboundExportTest` | 5 | XLSX (2 sheet), DOCX (2 tabel), PPTX (paginasi + jumlah slide), PDF (3 halaman, header berulang, nomor halaman), sanitasi nama file |
+| `AppSmokeTest` | 2 | Splash → layar awal → Recek → Import; layar awal → Kirim EDP → buat sesi → scan → Rekap kosong |
+| `ResourcesSmokeTest` | 1 | Semua drawable vektor & font Inter bisa dimuat |
 
 ```bash
 cd android && ./gradlew testDebugUnitTest
 ```
 
-Test Room memakai database in-memory; test UI memakai Robolectric (`@GraphicsMode(NATIVE)`) sehingga alur nyata (ViewModel + Room Flow + navigasi) ikut teruji tanpa KVM.
+Test memakai Robolectric (`@GraphicsMode(NATIVE)`) untuk Room, Compose UI, dan migrasi; test export menghasilkan berkas contoh di `app/build/tmp/outbound-export-samples/` yang sudah divalidasi dengan openpyxl, python-docx, python-pptx, dan pypdf. Yang belum bisa diuji otomatis (perlu perangkat): kamera nyata, pemilih dokumen SAF, dan share sheet (`FileProvider`).
 
 ---
 
-## 11. Prototipe web
+## 9. Prototipe web
 
-Folder `prototype/` berisi board HTML 9 layar yang dipakai untuk menyetujui desain sebelum aplikasi Android dibangun:
+Folder `prototype/` berisi board HTML 9 layar desain Recek Mutasi yang dipakai sebelum aplikasi Android dibangun:
 
 ```bash
 python3 prototype/build.py
@@ -259,19 +308,20 @@ Sumber: `build.py` (generator), `base.css`, `fonts/Inter.woff2`, `gramedia-wordm
 
 ---
 
-## 12. Riwayat versi
+## 10. Riwayat versi
 
 Lihat [`CHANGELOG.md`](CHANGELOG.md). Ringkasnya:
 
+- **1.1.0** — modul baru **Pendataan Kirim EDP**: layar awal pilih modul, Room v2 (migrasi 1 → 2), scan + auto-pivot per SKU, lookup nama produk otomatis via API SOA Mobile (cache lokal, antrean async, fallback aman, banner saat gagal), edit nama manual, export `.xlsx`/`.docx`/`.pptx`/`.pdf` via simpan/bagikan, pengaturan lookup.
 - **1.0.2** — QTY EDP negatif (`-1`) dibaca positif → baris ikut terimpor, tombol `Simpan & Mulai Scan` aktif.
 - **1.0.1** — perbaikan debounce scanner (scan pertama tidak lagi ditolak), tap-to-focus, analisis 1920×1080, format barcode eksplisit.
-- **1.0.0** — rilis pertama.
+- **1.0.0** — rilis pertama (Recek Mutasi).
 
 ---
 
-## 13. Lisensi & kredit
+## 11. Lisensi & kredit
 
 - Kode: [MIT License](LICENSE) © 2026 Deny Indra Saputra.
 - Identitas visual **Gramedia** (logo pada header, splash, ikon) adalah milik pemiliknya; di repo ini dipakai sebagai placeholder yang bisa ditimpa di `android/app/src/main/res/drawable/logo_gramedia.xml` dan `ic_launcher_foreground.xml`.
 - Font **Inter** (SIL Open Font License) untuk aplikasi; **Plus Jakarta Sans** (SIL OFL) untuk prototipe web.
-- Library: AndroidX Jetpack Compose, Room, CameraX, Navigation, Google ML Kit Barcode Scanning, FastExcel Reader.
+- Library: AndroidX Jetpack Compose, Room, CameraX, Navigation, Google ML Kit Barcode Scanning, FastExcel Reader. Penulis XLSX/DOCX/PPTX/PDF dibuat sendiri (tanpa library pihak ketiga).

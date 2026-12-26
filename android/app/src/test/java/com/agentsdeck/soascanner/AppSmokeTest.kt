@@ -19,15 +19,53 @@ class AppSmokeTest {
     val rule = createAndroidComposeRule<MainActivity>()
 
     @Test
-    fun splash_reaches_home_and_import_screen_opens() {
+    fun splash_start_recek_reaches_import_screen() {
         rule.waitUntil(15_000) {
+            rule.onAllNodesWithText("Recek Mutasi").fetchSemanticsNodes().isNotEmpty()
+        }
+        rule.onNodeWithText("Pendataan Kirim EDP").assertExists()
+        rule.onNodeWithText("Recek Mutasi").performClick()
+        rule.waitUntil(8_000) {
             rule.onAllNodesWithText("Import File EDP").fetchSemanticsNodes().isNotEmpty()
         }
-        rule.onNodeWithText("SOA Scanner").assertExists()
+        rule.onNodeWithText("Recek Mutasi").assertExists()
         rule.onNodeWithText("Import File EDP").performClick()
         rule.waitUntil(8_000) {
             rule.onAllNodesWithText("Pilih File EDP").fetchSemanticsNodes().isNotEmpty()
         }
         rule.onNodeWithText("Pilih File EDP").assertExists()
+    }
+
+    @Test
+    fun start_outbound_creates_session_and_opens_empty_rekap() {
+        rule.waitUntil(15_000) {
+            rule.onAllNodesWithText("Pendataan Kirim EDP").fetchSemanticsNodes().isNotEmpty()
+        }
+        rule.onNodeWithText("Pendataan Kirim EDP").performClick()
+        rule.waitUntil(8_000) {
+            rule.onAllNodesWithText("Buat Sesi Baru").fetchSemanticsNodes().isNotEmpty()
+        }
+        rule.onNodeWithText("Belum ada sesi kirim EDP").assertExists()
+
+        rule.onNodeWithText("Buat Sesi Baru").performClick()
+        rule.waitUntil(8_000) {
+            rule.onAllNodesWithText("Mulai Scan").fetchSemanticsNodes().isNotEmpty()
+        }
+        rule.onNodeWithText("Tambahkan Nama Produk Otomatis").assertExists()
+        rule.onNodeWithText("Mulai Scan").performClick()
+
+        // Layar scan: tanpa izin kamera, UI tetap tampil (fallback manual)
+        rule.waitUntil(10_000) {
+            rule.onAllNodesWithText("Input SKU").fetchSemanticsNodes().isNotEmpty()
+        }
+        rule.onNodeWithText("Riwayat").assertExists()
+        rule.onNodeWithText("Tambahkan Nama Produk Otomatis").assertExists()
+
+        rule.onNodeWithText("Rekap").performClick()
+        rule.waitUntil(8_000) {
+            rule.onAllNodesWithText("Rekap Kirim EDP").fetchSemanticsNodes().isNotEmpty()
+        }
+        rule.onNodeWithText("Belum ada data scan").assertExists()
+        rule.onNodeWithText("Kembali ke Scan").assertExists()
     }
 }
