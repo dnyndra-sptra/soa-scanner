@@ -170,7 +170,7 @@ fun SettingsScreen(onBack: () -> Unit) {
                 }
                 ThinDivider(color = Soa.LineSoft)
                 Column(Modifier.padding(12.dp)) {
-                    Text("SOA Scanner 1.2.0", color = Soa.Ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    Text("SOA Scanner 1.2.1", color = Soa.Ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
 

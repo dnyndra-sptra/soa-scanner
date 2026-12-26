@@ -190,4 +190,15 @@ class OutboundExportTest {
         }
         assertTrue(ExportNames.fileBase("!!!", now).startsWith("rekap_transfer_order_"))
     }
+
+    @Test
+    fun shared_and_saved_file_name_uses_session_name_and_is_sanitized() {
+        // default: nama file = nama sesi (bisa diedit user di sheet Export)
+        assertEquals("Transfer Order 25 Des 2026, 10.00.xlsx", ExportNames.fileNameFor("Transfer Order 25 Des 2026, 10:00", ExportFormat.XLSX))
+        assertEquals("Rekap Toko A.pdf", ExportNames.fileNameFor("  Rekap  Toko/A  ", ExportFormat.PDF))
+        assertEquals("a b.c d.pptx", ExportNames.fileNameFor("a\\b:c?d", ExportFormat.PPTX))
+        assertEquals("Transfer Order.docx", ExportNames.fileNameFor("   ", ExportFormat.DOCX))
+        // tidak lagi memakai stamp timestamp di belakang
+        assertFalse(ExportNames.fileNameFor("Transfer Order 25 Des", ExportFormat.XLSX).contains("rekap_"))
+    }
 }

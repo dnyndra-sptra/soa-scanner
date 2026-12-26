@@ -1,5 +1,11 @@
 # Riwayat Versi
 
+## 1.2.1 — 26 Desember 2026
+
+- **Nama file export bisa diedit & berlaku untuk Bagikan:** sheet Export kini punya kolom **Nama File** (default = nama sesi, mis. `Transfer Order 25 Des 2026, 10.00`) dengan ekstensi mengikuti format; nama yang sama dipakai untuk **Simpan ke File** (SAF) maupun **Bagikan** via FileProvider, jadi file yang dibagikan tidak lagi memakai nama `rekap_<judul>_<stempel waktu>`. Karakter tidak sah (`/ \ : * ? " < > |`) dibersihkan otomatis; nama kosong → `Transfer Order`.
+- **Tes:** 55 → 56 (tambah tes `ExportNames.fileNameFor`/`safe`).
+
+
 ## 1.2.0 — 26 Desember 2026
 
 - **Penamaan modul:** **Recek Transfer Order → Recek EDP** (aplikasi tetap **SOA Scanner**, modul 2 tetap **Transfer Order**).

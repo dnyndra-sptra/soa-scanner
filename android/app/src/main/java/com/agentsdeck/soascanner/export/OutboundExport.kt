@@ -41,6 +41,19 @@ object ExportNames {
     }
 
     fun fileName(judul: String, format: ExportFormat, now: Long): String = fileBase(judul, now) + "." + format.ext
+
+    /** Nama file yang aman untuk Simpan/Bagikan: dipakai apa adanya dari nama sesi (bisa diedit user). */
+    fun fileNameFor(name: String, format: ExportFormat): String = safe(name) + "." + format.ext
+
+    /** Bersihkan karakter yang tidak sah untuk nama file; kosong → "Transfer Order". */
+    fun safe(judul: String): String {
+        val clean = judul.trim()
+            .replace(':', '.')
+            .replace(Regex("[\\\\/*?\"<>|]"), " ")
+            .replace(Regex("\\s+"), " ")
+            .trim().trim('.').take(80)
+        return clean.ifEmpty { "Transfer Order" }
+    }
 }
 
 object ExportWriter {

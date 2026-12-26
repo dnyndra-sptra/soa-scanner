@@ -27,6 +27,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -42,6 +44,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -283,14 +286,15 @@ fun OutboundRekapScreen(
         OutboundExportSheet(
             rows = state.rows.size,
             totalQty = state.totalQty,
+            initialName = session.judul,
             onDismiss = { showExport = false },
-            onSave = { format ->
+            onSave = { format, name ->
                 showExport = false
                 pendingFormat = format
                 val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
                     addCategory(Intent.CATEGORY_OPENABLE)
                     type = format.mime
-                    putExtra(Intent.EXTRA_TITLE, ExportNames.fileName(session.judul, format, System.currentTimeMillis()))
+                    putExtra(Intent.EXTRA_TITLE, ExportNames.fileNameFor(name, format))
                 }
                 try {
                     saveLauncher.launch(intent)
@@ -299,7 +303,7 @@ fun OutboundRekapScreen(
                     Toast.makeText(context, "Tidak ada aplikasi untuk menyimpan file", Toast.LENGTH_SHORT).show()
                 }
             },
-            onShare = { format ->
+            onShare = { format, name ->
                 showExport = false
                 scope.launch {
                     val data = vm.buildExportData()
@@ -310,7 +314,7 @@ fun OutboundRekapScreen(
                     val file = withContext(Dispatchers.IO) {
                         try {
                             val dir = File(context.cacheDir, "exports").apply { mkdirs() }
-                            val out = File(dir, ExportNames.fileName(data.judul, format, System.currentTimeMillis()))
+                            val out = File(dir, ExportNames.fileNameFor(name, format))
                             out.outputStream().use { ExportWriter.write(format, data, it) }
                             out
                         } catch (e: Exception) {
@@ -507,12 +511,14 @@ private fun DialogStat(label: String, value: Int, color: Color, modifier: Modifi
 private fun OutboundExportSheet(
     rows: Int,
     totalQty: Int,
+    initialName: String,
     onDismiss: () -> Unit,
-    onSave: (ExportFormat) -> Unit,
-    onShare: (ExportFormat) -> Unit
+    onSave: (ExportFormat, String) -> Unit,
+    onShare: (ExportFormat, String) -> Unit
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var format by remember { mutableStateOf(ExportFormat.XLSX) }
+    var fileName by remember(initialName) { mutableStateOf(initialName) }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -538,6 +544,31 @@ private fun OutboundExportSheet(
                     FormatCard(ExportFormat.PDF, format == ExportFormat.PDF, { format = ExportFormat.PDF }, Modifier.weight(1f))
                 }
                 Spacer(Modifier.height(11.dp))
+                FieldLabel("Nama File")
+                Spacer(Modifier.height(7.dp))
+                OutlinedTextField(
+                    value = fileName,
+                    onValueChange = { fileName = it.take(80) },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    placeholder = { Text("Transfer Order", color = Soa.Faint, fontSize = 12.5.sp) },
+                    trailingIcon = {
+                        Text(
+                            ".${format.ext}", color = Soa.Muted, fontSize = 11.sp,
+                            fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(end = 12.dp)
+                        )
+                    },
+                    textStyle = TextStyle(color = Soa.Ink, fontSize = 13.sp, fontWeight = FontWeight.Medium),
+                    shape = RoundedCornerShape(11.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = Soa.Accent,
+                        unfocusedBorderColor = Soa.Line,
+                        focusedContainerColor = Soa.White,
+                        unfocusedContainerColor = Soa.White,
+                        cursorColor = Soa.Accent
+                    )
+                )
+                Spacer(Modifier.height(11.dp))
                 Column(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(11.dp)).background(Soa.Bg)
                         .border(1.dp, Soa.LineSoft, RoundedCornerShape(11.dp))
@@ -551,7 +582,7 @@ private fun OutboundExportSheet(
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlineButton(
                         text = "Simpan ke File",
-                        onClick = { onSave(format) },
+                        onClick = { onSave(format, fileName) },
                         modifier = Modifier.weight(1f),
                         iconRes = R.drawable.ic_file,
                         height = 52.dp,
@@ -559,7 +590,7 @@ private fun OutboundExportSheet(
                     )
                     PrimaryButton(
                         text = "Bagikan",
-                        onClick = { onShare(format) },
+                        onClick = { onShare(format, fileName) },
                         modifier = Modifier.weight(1f),
                         iconRes = R.drawable.ic_share,
                         height = 52.dp,

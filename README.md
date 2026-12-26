@@ -21,7 +21,7 @@ Tanpa login, tanpa server sendiri; semua data tersimpan di SQLite lokal (Room). 
 
 > Tangkapan layar adalah render aplikasi Android asli lewat Robolectric. Di layar scan, area kamera tidak bisa dirender di test runner (di HP kamera aktif normal). Tangkapan prototipe web lama: [`docs/screenshots/prototype-all.png`](docs/screenshots/prototype-all.png).
 
-**Unduh:** [GitHub Releases — latest](https://github.com/dnyndra-sptra/soa-scanner/releases/latest) · `SOAScanner-1.2.0.apk` · ± 32 MB · Android 8.0+
+**Unduh:** [GitHub Releases — latest](https://github.com/dnyndra-sptra/soa-scanner/releases/latest) · `SOAScanner-1.2.1.apk` · ± 32 MB · Android 8.0+
 
 ---
 
@@ -71,7 +71,7 @@ Tanpa login, tanpa server sendiri; semua data tersimpan di SQLite lokal (Room). 
 
 ## 2. Pasang di HP
 
-1. Buka halaman [Releases](https://github.com/dnyndra-sptra/soa-scanner/releases/latest), unduh `SOAScanner-1.2.0.apk`.
+1. Buka halaman [Releases](https://github.com/dnyndra-sptra/soa-scanner/releases/latest), unduh `SOAScanner-1.2.1.apk`.
 2. Buka file APK, izinkan **Instal aplikasi tidak dikenal** untuk Chrome / File Manager bila diminta.
 3. Buka **SOA Scanner**, izinkan **kamera** saat diminta. Kalau ditolak, scanner otomatis memakai mode manual (input SKU + qty) — tidak crash.
 4. Pilih modul di layar awal. Untuk Transfer Order: **Buat Sesi Baru** → **Mulai Scan** → scan → **Rekap** → **Export**.
@@ -180,7 +180,7 @@ Semua penulis ditulis native (OOXML/PDF minimal, tanpa library tambahan) dan diu
 | `.pptx` | 1 slide judul + slide tabel Rekap | Maks. 13 baris data per slide, nomor `Halaman X / Y` |
 | `.pdf` | Rekap per SKU + Log Detail (A4) | Header tabel berulang tiap halaman, footer `Halaman X / Y`, teks ASCII aman |
 
-Nama file: `rekap_<judul-disanitasi>_<yyyyMMdd_HHmm>.<ext>`. Kolom `MODE` = `SCAN` / `MANUAL` / `MULTIPLIER` (detail dus mis. `4x5`).
+Nama file diisi di sheet **Export** (kolom **Nama File**, default = nama sesi dan bisa diedit) lalu dipakai untuk **Simpan ke File** maupun **Bagikan** — jadi file yang dibagikan namanya sama dengan yang diketik, mis. `Transfer Order 25 Des 2026, 10.00.xlsx`. Karakter tidak sah (`/ \ : * ? " < > |`) dibersihkan otomatis. Kolom `MODE` = `SCAN` / `MANUAL` / `MULTIPLIER` (detail dus mis. `4x5`).
 
 ### Skema Room (v2) & migrasi
 
@@ -223,7 +223,7 @@ Tabel baru — terpisah dari tabel Recek EDP:
 │       │   ├── MainActivity.kt
 │       │   └── SoaApp.kt           Application + container manual (DB, repo, settings, lookup client)
 │       ├── main/res/               Ikon vektor, font Inter, logo & launcher icon, xml/file_paths.xml
-│       └── test/                   55 tes JVM (JUnit, Robolectric, smoke test Compose)
+│       └── test/                   56 tes JVM (JUnit, Robolectric, smoke test Compose)
 ├── prototype/                      Prototipe web (generator Python → satu file HTML)
 ├── docs/
 │   ├── PRD-SOA-Scanner-Android-v3.md
@@ -274,7 +274,7 @@ EOF
 
 ## 8. Uji otomatis
 
-55 tes JVM lulus tanpa perangkat/emulator:
+56 tes JVM lulus tanpa perangkat/emulator:
 
 | Berkas | Tes | Cakupan |
 | :--- | :---: | :--- |
@@ -287,7 +287,7 @@ EOF
 | `lookup/ProductLookupTest` | 8 | Parser respons API (exact match item ID/barcode, hasil tunggal, ambigu, 404/401/403/5xx, JSON rusak), payload & URL client via transport stub |
 | `data/OutboundRepositoryTest` | 8 | Auto-pivot (SUM + count, urut SKU), cache → CACHED, fallback riwayat Recek, `applyLookup` → API_OK + cache, toggle OFF/ON, manual/mode dus/undo/hapus log, edit nama, selesai, deleteAll, hapus sesi & hapus semua sesi (cache tetap) |
 | `data/MigrationTest` | 1 | Migrasi Room 1 → 2: data Recek lama utuh, tabel Transfer Order baru bisa dipakai |
-| `export/OutboundExportTest` | 5 | XLSX (2 sheet, rekap 4 kolom), DOCX (2 tabel, rekap 4 kolom), PPTX (paginasi + jumlah slide, 4 kolom), PDF (3 halaman, header berulang, nomor halaman), kolom JUMLAH TRANSAKSI sudah dihapus, sanitasi nama file |
+| `export/OutboundExportTest` | 6 | XLSX (2 sheet, rekap 4 kolom), DOCX (2 tabel, rekap 4 kolom), PPTX (paginasi + jumlah slide, 4 kolom), PDF (3 halaman, header berulang, nomor halaman), kolom JUMLAH TRANSAKSI sudah dihapus, nama file = nama sesi (bisa diedit, disanitasi) untuk Simpan & Bagikan |
 | `AppSmokeTest` | 2 | Splash → layar awal → Recek → Import; layar awal → Transfer Order → buat sesi → scan → Rekap kosong |
 | `ResourcesSmokeTest` | 1 | Semua drawable vektor & font Inter bisa dimuat |
 
@@ -317,6 +317,7 @@ Sumber: `build.py` (generator), `base.css`, `fonts/Inter.woff2`, `gramedia-wordm
 
 Lihat [`CHANGELOG.md`](CHANGELOG.md). Ringkasnya:
 
+- **1.2.1** — nama file export bisa diedit di sheet Export (default = nama sesi) dan dipakai sama untuk **Simpan ke File** maupun **Bagikan** — file yang dibagikan tidak lagi bernama `rekap_..._<stempel waktu>`.
 - **1.2.0** — nama modul **Recek Transfer Order → Recek EDP** (singkat, tidak mirip dengan Transfer Order); tiap project/sesi bisa dihapus (ikon hapus + konfirmasi) plus hapus semua per modul, di Recek EDP maupun Transfer Order; teks-teks penjelasan dihapus/dipersingkat (layar awal, header, pengaturan, dialog, layar scan) sehingga tampilan lebih bersih.
 - **1.1.2** — export `.xlsx`/`.docx`/`.pptx`/`.pdf` tidak lagi memuat kolom **JUMLAH TRANSAKSI** (rekap cukup NO, SKU ID, NAMA PRODUK, TOTAL QTY); kolom NAMA PRODUK dilebarkan. Scanner: barcode yang sama tidak dihitung ulang selama masih terlihat di kamera — harus hilang ± 0,6 dtk dulu (plus debounce 800/1200/2000 ms) sehingga satu barang tidak ter-scan 3–4×.
 - **1.1.1** — ganti nama modul: **Recek Mutasi → Recek Transfer Order**, **Pendataan Kirim EDP → Transfer Order**; judul sesi default, ringkasan teks, dan judul export ikut menjadi `TRANSFER ORDER` / `REKAP TRANSFER ORDER`. Tidak ada perubahan alur/data.
