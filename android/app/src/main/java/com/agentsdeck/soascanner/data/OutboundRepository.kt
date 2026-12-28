@@ -146,6 +146,9 @@ class OutboundRepository(private val db: AppDatabase) {
     /** SKU yang masih perlu lookup ulang (FALLBACK, atau OFF tanpa nama). */
     suspend fun fallbackSkus(sessionId: Long): List<String> = logDao.fallbackLogs(sessionId).map { it.skuId }.distinct()
 
+    /** Total qty terkumpul untuk satu SKU dalam sesi (untuk voice-over setelah scan). */
+    suspend fun totalQtyForSku(sessionId: Long, sku: String): Int = logDao.totalQtyForSku(sessionId, sku)
+
     private suspend fun resolve(session: OutboundSessionEntity, sku: String): Pair<String?, String> {
         val cached = cacheDao.get(sku)?.namaProduk?.takeIf { it.isNotBlank() }
         val fallback = cached ?: logDao.findNameAnywhere(sku) ?: itemDao.findNameBySku(sku)

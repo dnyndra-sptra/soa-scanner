@@ -196,7 +196,7 @@ fun OutboundHomeScreen(
     if (del != null) {
         ConfirmActionDialog(
             title = "Hapus sesi?",
-            message = "\"${del.session.judul}\" beserta ${del.logCount} transaksi dan ${del.uniqueItems} SKU akan dihapus permanen.",
+            message = "\"${del.session.judul}\" beserta ${del.uniqueItems} SKU dan ${del.totalQty} pcs akan dihapus permanen.",
             confirmText = "Hapus",
             danger = true,
             onDismiss = { deleteTarget = null },
@@ -293,22 +293,13 @@ private fun OutboundSessionCard(
         }
         Spacer(Modifier.height(1.dp))
         Text(
-            "${Formats.dateTime(s.tanggalBuat)} · ${summary.uniqueItems} SKU · ${summary.totalQty} pcs",
+            "${Formats.dateTime(s.tanggalBuat)} · ${summary.totalQty} pcs",
             color = Soa.Muted, fontSize = 11.sp, maxLines = 1,
             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
             modifier = Modifier.padding(end = 6.dp)
         )
         Spacer(Modifier.height(8.dp))
         Row(Modifier.fillMaxWidth().padding(end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                buildAnnotatedString {
-                    withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = Soa.Ink2)) { append("${summary.totalQty}") }
-                    withStyle(SpanStyle(color = Soa.Muted)) { append(" pcs · ") }
-                    withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = Soa.Ink2)) { append("${summary.logCount}") }
-                    withStyle(SpanStyle(color = Soa.Muted)) { append(" transaksi") }
-                },
-                fontSize = 10.5.sp, color = Soa.Muted
-            )
             Spacer(Modifier.weight(1f))
             if (summary.missingName > 0) {
                 Text("${summary.missingName} tanpa nama", color = Soa.Amber, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)

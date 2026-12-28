@@ -195,4 +195,16 @@ class OutboundRepositoryTest {
         assertTrue(repo.observeSummaries().first().isEmpty())
         assertEquals("NAMA", db.productCacheDao().get("100")?.namaProduk)
     }
+
+    @Test
+    fun total_qty_for_sku_sums_logs_of_that_sku_only() = runBlocking {
+        val sid = repo.createSession("S", true)
+        repo.recordScan(sid, "100")
+        repo.recordScan(sid, "100")
+        repo.addManualQty(sid, "100", 5, InputMode.MANUAL, null)
+        repo.recordScan(sid, "200")
+        assertEquals(7, repo.totalQtyForSku(sid, "100"))
+        assertEquals(1, repo.totalQtyForSku(sid, "200"))
+        assertEquals(0, repo.totalQtyForSku(sid, "999"))
+    }
 }

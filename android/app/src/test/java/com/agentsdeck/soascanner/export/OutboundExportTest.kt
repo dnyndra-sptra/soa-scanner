@@ -88,24 +88,24 @@ class OutboundExportTest {
     }
 
     @Test
-    fun xlsx_has_two_sheets_and_valid_xml() {
+    fun xlsx_has_only_rekap_sheet_without_log_detail() {
         val data = sample()
         val bytes = write(ExportFormat.XLSX, data)
         val entries = unzip(bytes)
-        listOf("[Content_Types].xml", "_rels/.rels", "xl/workbook.xml", "xl/_rels/workbook.xml.rels", "xl/styles.xml", "xl/worksheets/sheet1.xml", "xl/worksheets/sheet2.xml")
+        listOf("[Content_Types].xml", "_rels/.rels", "xl/workbook.xml", "xl/_rels/workbook.xml.rels", "xl/styles.xml", "xl/worksheets/sheet1.xml")
             .forEach { assertTrue("missing $it", entries.containsKey(it)) }
+        assertFalse("sheet Log Detail harus sudah dihapus", entries.containsKey("xl/worksheets/sheet2.xml"))
         entries.values.forEach { parseXml(it) }
         val sheet1 = String(entries["xl/worksheets/sheet1.xml"]!!, Charsets.UTF_8)
-        val sheet2 = String(entries["xl/worksheets/sheet2.xml"]!!, Charsets.UTF_8)
         assertTrue(sheet1.contains("TOTAL QTY"))
         assertFalse("kolom JUMLAH TRANSAKSI harus sudah dihapus", sheet1.contains("JUMLAH TRANSAKSI"))
+        assertFalse("isi Log Detail tidak boleh ada di Excel", sheet1.contains("MULTIPLIER"))
         assertTrue(sheet1.contains("PRODUK UJI 1 — EDISI &lt;KHUSUS&gt; &amp; COVER"))
         assertEquals(data.rows.size + 1, Regex("<row ").findAll(sheet1).count())
-        assertEquals(data.logs.size + 1, Regex("<row ").findAll(sheet2).count())
-        assertTrue(sheet2.contains("MULTIPLIER"))
         val workbook = String(entries["xl/workbook.xml"]!!, Charsets.UTF_8)
         assertTrue(workbook.contains("name=\"Rekap\""))
-        assertTrue(workbook.contains("name=\"Log Detail\""))
+        assertFalse(workbook.contains("Log Detail"))
+        assertFalse(String(entries["xl/_rels/workbook.xml.rels"]!!, Charsets.UTF_8).contains("sheet2.xml"))
     }
 
     @Test

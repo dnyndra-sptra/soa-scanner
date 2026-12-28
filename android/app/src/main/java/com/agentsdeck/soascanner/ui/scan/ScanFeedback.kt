@@ -15,7 +15,8 @@ import com.agentsdeck.soascanner.model.ItemStatus
 class ScanFeedback(context: Context) {
     private val appContext = context.applicationContext
     private val tone: ToneGenerator? = try {
-        ToneGenerator(AudioManager.STREAM_MUSIC, 72)
+        // Volume tone maksimum (100) + nada diperpanjang supaya terdengar jelas di area sibuk.
+        ToneGenerator(AudioManager.STREAM_MUSIC, 100)
     } catch (_: Exception) {
         null
     }
@@ -34,11 +35,11 @@ class ScanFeedback(context: Context) {
     fun play(status: ItemStatus) {
         when (status) {
             ItemStatus.KURANG -> {
-                beep(ToneGenerator.TONE_PROP_BEEP, 90)
+                beep(ToneGenerator.TONE_PROP_BEEP, 150)
                 vibrate(longArrayOf(0, 35))
             }
             ItemStatus.PAS -> {
-                beep(ToneGenerator.TONE_PROP_ACK, 110)
+                beep(ToneGenerator.TONE_PROP_ACK, 180)
                 vibrate(longArrayOf(0, 18))
             }
             ItemStatus.LEBIH -> {
@@ -47,7 +48,7 @@ class ScanFeedback(context: Context) {
                 vibrate(longArrayOf(0, 45, 70, 45))
             }
             ItemStatus.TIDAK_DI_LIST -> {
-                beep(ToneGenerator.TONE_PROP_NACK, 320)
+                beep(ToneGenerator.TONE_PROP_NACK, 400)
                 vibrate(longArrayOf(0, 260))
             }
             ItemStatus.BELUM -> Unit
@@ -57,10 +58,10 @@ class ScanFeedback(context: Context) {
     /** Umpan balik modul Transfer Order: nada beda untuk SKU baru vs SKU yang sama. */
     fun playOutbound(newSku: Boolean) {
         if (newSku) {
-            beep(ToneGenerator.TONE_PROP_ACK, 120)
+            beep(ToneGenerator.TONE_PROP_ACK, 190)
             vibrate(longArrayOf(0, 22))
         } else {
-            beep(ToneGenerator.TONE_PROP_BEEP, 70)
+            beep(ToneGenerator.TONE_PROP_BEEP, 120)
             vibrate(longArrayOf(0, 12))
         }
     }

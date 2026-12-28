@@ -100,6 +100,7 @@ fun OutboundRekapScreen(
     var showFinish by remember { mutableStateOf(false) }
     var showExport by remember { mutableStateOf(false) }
     var pendingFormat by remember { mutableStateOf<ExportFormat?>(null) }
+    var query by remember { mutableStateOf("") }
 
     val saveLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val fmt = pendingFormat
@@ -134,7 +135,7 @@ fun OutboundRekapScreen(
     Column(Modifier.fillMaxSize().background(Soa.Bg)) {
         ChromeTop(
             title = "Rekap Transfer Order",
-            subtitle = session?.let { "${it.judul} · ${state.rows.size} SKU · ${state.totalQty} pcs" } ?: "Memuat…",
+            subtitle = session?.let { "${it.judul} · ${state.totalQty} pcs" } ?: "Memuat…",
             onBack = onBack,
             actions = {
                 if (session != null) {
@@ -176,6 +177,13 @@ fun OutboundRekapScreen(
                 )
             }
         } else {
+            val filtered = remember(state.rows, query) {
+                val q = query.trim()
+                if (q.isEmpty()) state.rows
+                else state.rows.filter {
+                    it.skuId.contains(q, ignoreCase = true) || it.namaProduk.contains(q, ignoreCase = true)
+                }
+            }
             LazyColumn(
                 modifier = Modifier.weight(1f).fillMaxWidth(),
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 10.dp),
@@ -192,8 +200,31 @@ fun OutboundRekapScreen(
                     OutboundStatsStrip(
                         rows = state.rows.size,
                         totalQty = state.totalQty,
-                        logCount = state.logCount,
                         missingNames = state.missingNames
+                    )
+                }
+                item {
+                    OutlinedTextField(
+                        value = query,
+                        onValueChange = { query = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        placeholder = { Text("Cari SKU atau nama produk", color = Soa.Faint, fontSize = 12.5.sp) },
+                        leadingIcon = {
+                            Icon(
+                                painterResource(R.drawable.ic_search), contentDescription = "Cari",
+                                modifier = Modifier.size(18.dp), tint = Soa.Muted
+                            )
+                        },
+                        textStyle = TextStyle(color = Soa.Ink, fontSize = 13.sp, fontWeight = FontWeight.Medium),
+                        shape = RoundedCornerShape(11.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = Soa.Accent,
+                            unfocusedBorderColor = Soa.Line,
+                            focusedContainerColor = Soa.White,
+                            unfocusedContainerColor = Soa.White,
+                            cursorColor = Soa.Accent
+                        )
                     )
                 }
                 item {
@@ -201,16 +232,25 @@ fun OutboundRekapScreen(
                         Modifier.fillMaxWidth().padding(top = 4.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        SectionLabel("Rekap per SKU", right = "${state.rows.size} SKU")
+                        val countLabel = if (query.isBlank()) "${state.rows.size} SKU" else "${filtered.size} / ${state.rows.size} SKU"
+                        SectionLabel("Rekap per SKU", right = countLabel)
                     }
                 }
-                itemsIndexedCompat(state.rows) { index, row ->
-                    OutboundPivotCard(
-                        index = index + 1,
-                        row = row,
-                        readOnly = readOnly,
-                        onClick = { if (!readOnly) editTarget = row }
-                    )
+                if (filtered.isEmpty()) {
+                    item {
+                        Box(Modifier.fillMaxWidth().padding(vertical = 24.dp), contentAlignment = Alignment.Center) {
+                            Text("Produk tidak ditemukan.", color = Soa.Muted, fontSize = 12.sp)
+                        }
+                    }
+                } else {
+                    itemsIndexedCompat(filtered) { index, row ->
+                        OutboundPivotCard(
+                            index = index + 1,
+                            row = row,
+                            readOnly = readOnly,
+                            onClick = { if (!readOnly) editTarget = row }
+                        )
+                    }
                 }
             }
 
@@ -219,7 +259,7 @@ fun OutboundRekapScreen(
                     OutlineButton(
                         text = "Bagikan Teks",
                         onClick = {
-                            val text = OutboundSummaryText.build(session, state.rows, state.logCount)
+                            val text = OutboundSummaryText.build(session, state.rows)
                             try {
                                 val send = Intent(Intent.ACTION_SEND).apply {
                                     type = "text/plain"
@@ -353,7 +393,7 @@ private inline fun <T> androidx.compose.foundation.lazy.LazyListScope.itemsIndex
 }
 
 @Composable
-private fun OutboundStatsStrip(rows: Int, totalQty: Int, logCount: Int, missingNames: Int) {
+private fun OutboundStatsStrip(rows: Int, totalQty: Int, missingNames: Int) {
     val shape = RoundedCornerShape(12.dp)
     Row(
         Modifier.fillMaxWidth().clip(shape).background(Soa.White)
@@ -364,8 +404,6 @@ private fun OutboundStatsStrip(rows: Int, totalQty: Int, logCount: Int, missingN
         StripStat("SKU UNIK", rows, Soa.Ink, Modifier.weight(1f))
         StripDivider()
         StripStat("TOTAL PCS", totalQty, Soa.Green, Modifier.weight(1f))
-        StripDivider()
-        StripStat("TRANSAKSI", logCount, Soa.Accent, Modifier.weight(1f))
         StripDivider()
         StripStat("BELUM BERNAMA", missingNames, if (missingNames > 0) Soa.Amber else Soa.Muted, Modifier.weight(1.25f))
     }
@@ -435,7 +473,7 @@ private fun OutboundPivotCard(
                 "${row.totalQty}", color = Soa.Ink, fontSize = 18.sp,
                 fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.4).sp
             )
-            Text("pcs · ${row.jumlahTransaksi}×", color = Soa.Muted, fontSize = 9.5.sp, fontWeight = FontWeight.SemiBold)
+            Text("pcs", color = Soa.Muted, fontSize = 9.5.sp, fontWeight = FontWeight.SemiBold)
         }
         if (!readOnly) {
             Icon(
@@ -474,7 +512,6 @@ private fun OutboundFinishDialog(
             ) {
                 DialogStat("SKU", state.rows.size, Soa.Ink, Modifier.weight(1f))
                 DialogStat("TOTAL PCS", state.totalQty, Soa.Green, Modifier.weight(1f))
-                DialogStat("TRANSAKSI", state.logCount, Soa.Accent, Modifier.weight(1f))
                 DialogStat("BELUM BERNAMA", state.missingNames, if (state.missingNames > 0) Soa.Amber else Soa.Muted, Modifier.weight(1.2f))
             }
             Spacer(Modifier.height(11.dp))

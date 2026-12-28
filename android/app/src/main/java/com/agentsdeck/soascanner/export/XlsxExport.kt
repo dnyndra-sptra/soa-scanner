@@ -1,27 +1,13 @@
 package com.agentsdeck.soascanner.export
 
-import com.agentsdeck.soascanner.util.Formats
 import java.io.OutputStream
 
-/** Penulis .xlsx minimal (OOXML murni, tanpa library): sheet "Rekap" + "Log Detail". */
+/** Penulis .xlsx minimal (OOXML murni, tanpa library): satu sheet "Rekap". */
 object XlsxExport {
     fun write(data: OutboundExportData, out: OutputStream) {
         val rekapHeader = listOf("NO", "SKU ID", "NAMA PRODUK", "TOTAL QTY")
         val rekapRows = data.rows.mapIndexed { i, r ->
             listOf((i + 1).toString(), r.skuId, r.namaProduk, r.totalQty.toString())
-        }
-        val logHeader = listOf("NO", "WAKTU", "SKU ID", "NAMA PRODUK", "QTY", "MODE", "MULTIPLIER", "LOOKUP STATUS")
-        val logRows = data.logs.mapIndexed { i, l ->
-            listOf(
-                (i + 1).toString(),
-                Formats.dateTime(l.timestamp),
-                l.skuId,
-                l.namaProduk ?: "-",
-                l.qty.toString(),
-                l.inputMode,
-                l.multiplierDetail ?: "",
-                l.lookupStatus
-            )
         }
 
         val sheet1 = sheetXml(
@@ -30,13 +16,6 @@ object XlsxExport {
             widths = listOf(6, 18, 62, 12),
             numericCols = setOf(0, 3),
             centerCols = setOf(0, 3)
-        )
-        val sheet2 = sheetXml(
-            header = logHeader,
-            rows = logRows,
-            widths = listOf(6, 22, 18, 58, 8, 14, 12, 16),
-            numericCols = setOf(0, 4),
-            centerCols = setOf(0, 4)
         )
 
         writeZip(
@@ -47,8 +26,7 @@ object XlsxExport {
                 "xl/workbook.xml" to WORKBOOK,
                 "xl/_rels/workbook.xml.rels" to WORKBOOK_RELS,
                 "xl/styles.xml" to STYLES,
-                "xl/worksheets/sheet1.xml" to sheet1,
-                "xl/worksheets/sheet2.xml" to sheet2
+                "xl/worksheets/sheet1.xml" to sheet1
             )
         )
     }
@@ -111,7 +89,6 @@ object XlsxExport {
 <Default Extension="xml" ContentType="application/xml"/>
 <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
 <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
-<Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
 <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
 </Types>"""
 
@@ -122,14 +99,13 @@ object XlsxExport {
 
     private val WORKBOOK = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
-<sheets><sheet name="Rekap" sheetId="1" r:id="rId1"/><sheet name="Log Detail" sheetId="2" r:id="rId2"/></sheets>
+<sheets><sheet name="Rekap" sheetId="1" r:id="rId1"/></sheets>
 </workbook>"""
 
     private val WORKBOOK_RELS = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
 <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
-<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/>
-<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
 </Relationships>"""
 
     private val STYLES = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>

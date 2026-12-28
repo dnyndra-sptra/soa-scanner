@@ -236,6 +236,14 @@ fun OutboundHistorySheet(
     onDelete: (Long) -> Unit
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    var query by remember { mutableStateOf("") }
+    val filtered = remember(logs, query) {
+        val q = query.trim()
+        if (q.isEmpty()) logs
+        else logs.filter {
+            it.skuId.contains(q, ignoreCase = true) || (it.namaProduk ?: "").contains(q, ignoreCase = true)
+        }
+    }
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
@@ -246,14 +254,40 @@ fun OutboundHistorySheet(
     ) {
         Column(Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
             SheetTop("Riwayat Scan", "$sessionName · ${logs.size} log", onDismiss)
+            if (logs.isNotEmpty()) {
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                    singleLine = true,
+                    placeholder = { Text("Cari SKU atau nama produk", color = Soa.Faint, fontSize = 12.5.sp) },
+                    leadingIcon = {
+                        Icon(
+                            painterResource(R.drawable.ic_search), contentDescription = "Cari",
+                            modifier = Modifier.size(18.dp), tint = Soa.Muted
+                        )
+                    },
+                    textStyle = TextStyle(color = Soa.Ink, fontSize = 13.sp, fontWeight = FontWeight.Medium),
+                    shape = RoundedCornerShape(11.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = Soa.Accent,
+                        unfocusedBorderColor = Soa.Line,
+                        focusedContainerColor = Soa.White,
+                        unfocusedContainerColor = Soa.White,
+                        cursorColor = Soa.Accent
+                    )
+                )
+            }
             Spacer(Modifier.height(8.dp))
-            if (logs.isEmpty()) {
-                Box(Modifier.fillMaxWidth().padding(vertical = 30.dp), contentAlignment = Alignment.Center) {
+            when {
+                logs.isEmpty() -> Box(Modifier.fillMaxWidth().padding(vertical = 30.dp), contentAlignment = Alignment.Center) {
                     Text("Belum ada riwayat scan.", color = Soa.Muted, fontSize = 12.sp)
                 }
-            } else {
-                LazyColumn(Modifier.fillMaxWidth().padding(horizontal = 16.dp).heightIn(max = 480.dp)) {
-                    items(logs, key = { it.id }) { log ->
+                filtered.isEmpty() -> Box(Modifier.fillMaxWidth().padding(vertical = 30.dp), contentAlignment = Alignment.Center) {
+                    Text("Produk tidak ditemukan.", color = Soa.Muted, fontSize = 12.sp)
+                }
+                else -> LazyColumn(Modifier.fillMaxWidth().padding(horizontal = 16.dp).heightIn(max = 480.dp)) {
+                    items(filtered, key = { it.id }) { log ->
                         OutboundHistoryRow(log = log, onDelete = { onDelete(log.id) })
                         ThinDivider(color = Soa.LineSoft)
                     }
@@ -268,8 +302,6 @@ private fun OutboundHistoryRow(log: OutboundLogEntity, onDelete: () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.width(58.dp)) {
             Text(Formats.timeHms(log.timestamp), color = Soa.Ink2, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.height(3.dp))
-            LookupStatusPill(log.lookupStatus)
         }
         Spacer(Modifier.width(7.dp))
         Column(Modifier.weight(1f)) {

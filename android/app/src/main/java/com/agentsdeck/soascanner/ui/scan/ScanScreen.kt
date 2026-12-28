@@ -140,14 +140,19 @@ fun ScanScreen(
     }
 
     val feedback = remember { ScanFeedback(context) }
+    val voice = remember { VoiceAnnouncer(context) }
     DisposableEffect(Unit) {
-        onDispose { feedback.release() }
+        onDispose {
+            feedback.release()
+            voice.release()
+        }
     }
     LaunchedEffect(Unit) {
         vm.events.collect { event ->
             when (event) {
                 is ScanEvent.Feedback -> if (soundState.value) feedback.play(event.result.status)
                 is ScanEvent.Message -> Toast.makeText(context, event.text, Toast.LENGTH_SHORT).show()
+                is ScanEvent.Announce -> if (soundState.value) voice.announce(event.text)
             }
         }
     }

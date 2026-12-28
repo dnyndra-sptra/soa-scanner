@@ -24,6 +24,11 @@ data class ScanResult(
 
 data class DeletedLog(val log: ScanLogEntity, val productName: String, val sku: String)
 
+/** Hitungan pcs per status untuk voice-over di layar scan Recek EDP. */
+data class ScanAnnouncement(val kurangPcs: Int, val pasPcs: Int, val lebihPcs: Int) {
+    fun text(): String = "Kurang $kurangPcs pcs, pas $pasPcs pcs, lebih $lebihPcs pcs"
+}
+
 data class NewItem(
     val noUrut: Int,
     val skuId: String,
@@ -219,4 +224,18 @@ class TransferRepository(private val db: AppDatabase) {
     }
 
     suspend fun deleteAllSessions() = sessionDao.deleteAll()
+
+    /**
+     * Ringkasan pcs setelah scan (mengikuti status item):
+     * kurang = sisa pcs pada item yang sudah mulai di-scan tapi belum pas (target - scan),
+     * pas = pcs pada item yang sudah tepat target, lebih = pcs kelebihan scan.
+     */
+    suspend fun scanAnnouncement(sessionId: Long): ScanAnnouncement {
+        val items = itemDao.getAllBySession(sessionId)
+        val kurang = items.filter { it.scannedQty > 0 && it.scannedQty < it.targetQty }
+            .sumOf { it.targetQty - it.scannedQty }
+        val pas = items.filter { it.targetQty > 0 && it.scannedQty == it.targetQty }.sumOf { it.targetQty }
+        val lebih = items.sumOf { maxOf(it.scannedQty - it.targetQty, 0) }
+        return ScanAnnouncement(kurang, pas, lebih)
+    }
 }

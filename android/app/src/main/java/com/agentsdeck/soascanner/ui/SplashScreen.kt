@@ -1,5 +1,8 @@
 package com.agentsdeck.soascanner.ui
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -12,10 +15,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -28,12 +33,22 @@ import kotlinx.coroutines.delay
 @Composable
 fun SplashScreen(onDone: () -> Unit) {
     SystemBars(darkStatusIcons = false, darkNavIcons = false)
+    val appear = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
-        delay(650)
+        appear.animateTo(1f, tween(durationMillis = 520, easing = FastOutSlowInEasing))
+        delay(380)
         onDone()
     }
     Box(Modifier.fillMaxSize().background(Soa.Accent), contentAlignment = Alignment.Center) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.graphicsLayer {
+                alpha = appear.value
+                val s = 0.92f + 0.08f * appear.value
+                scaleX = s
+                scaleY = s
+            }
+        ) {
             Image(
                 painter = painterResource(R.drawable.logo_gramedia),
                 contentDescription = "Gramedia",

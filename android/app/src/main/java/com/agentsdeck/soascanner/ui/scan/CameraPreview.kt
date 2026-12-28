@@ -72,8 +72,7 @@ fun CameraPreview(
                         Barcode.FORMAT_UPC_A,
                         Barcode.FORMAT_UPC_E,
                         Barcode.FORMAT_ITF,
-                        Barcode.FORMAT_CODABAR,
-                        Barcode.FORMAT_QR_CODE
+                        Barcode.FORMAT_CODABAR
                     )
                     .build()
             )
@@ -111,7 +110,7 @@ fun CameraPreview(
                                 val values = barcodes.mapNotNull { barcode ->
                                     barcode.rawValue?.trim()?.takeIf { it.isNotEmpty() }
                                 }
-                                for (value in debouncer.acceptFrame(values, now, debounceState.value)) {
+                                debouncer.acceptFrame(values, now, debounceState.value)?.let { value ->
                                     barcodeHandler.value(value)
                                 }
                             }

@@ -8,6 +8,7 @@ import com.agentsdeck.soascanner.data.InputMode
 import com.agentsdeck.soascanner.data.OutboundLogEntity
 import com.agentsdeck.soascanner.data.OutboundSessionEntity
 import com.agentsdeck.soascanner.lookup.LookupResult
+import com.agentsdeck.soascanner.util.SkuNormalizer
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -41,6 +42,8 @@ data class OutboundScanUiState(
 sealed interface OutboundScanEvent {
     data class Feedback(val newSku: Boolean) : OutboundScanEvent
     data class Message(val text: String) : OutboundScanEvent
+    data class Announce(val text: String) : OutboundScanEvent
+    data object InvalidBarcode : OutboundScanEvent
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -120,10 +123,16 @@ class OutboundScanViewModel(app: Application) : AndroidViewModel(app) {
 
     fun onBarcode(raw: String) {
         val id = sessionId.value ?: return
+        if (!SkuNormalizer.isPlausibleScan(raw)) {
+            _events.tryEmit(OutboundScanEvent.InvalidBarcode)
+            return
+        }
         viewModelScope.launch {
             mutex.withLock {
                 val rec = repo.recordScan(id, raw) ?: return@withLock
                 _events.emit(OutboundScanEvent.Feedback(rec.isNewSku))
+                val total = repo.totalQtyForSku(id, rec.log.skuId)
+                _events.emit(OutboundScanEvent.Announce("Total $total pcs"))
                 if (rec.needsLookup) enqueue(rec.log.skuId)
             }
         }

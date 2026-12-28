@@ -163,4 +163,31 @@ class TransferRepositoryTest {
         assertTrue(repo.observeSummaries().first().isEmpty())
         assertTrue(db.itemDao().observeBySession(b).first().isEmpty())
     }
+
+    @Test
+    fun scan_announcement_counts_kurang_pas_lebih_in_pcs() = runBlocking {
+        val sid = repo.createSession(
+            "TO", "to.xlsx",
+            listOf(
+                NewItem(1, "111", "P1", 3),
+                NewItem(2, "222", "P2", 2),
+                NewItem(3, "333", "P3", 1)
+            )
+        )
+        repo.recordScan(sid, "111")
+        var a = repo.scanAnnouncement(sid)
+        assertEquals(2, a.kurangPcs) // 111 sisa 2
+        assertEquals(0, a.pasPcs)
+        assertEquals(0, a.lebihPcs)
+        repo.recordScan(sid, "111")
+        repo.recordScan(sid, "111") // 111 pas 3
+        repo.recordScan(sid, "111") // 111 lebih 1
+        repo.recordScan(sid, "222") // 222 baru 1 dari 2
+        repo.recordScan(sid, "333") // 333 pas 1
+        a = repo.scanAnnouncement(sid)
+        assertEquals(1, a.kurangPcs) // 222 sisa 1
+        assertEquals(1, a.pasPcs)    // 333 pas 1 pcs (111 sudah lebih, tidak dihitung pas)
+        assertEquals(1, a.lebihPcs)  // 111 kelebihan 1
+        assertEquals("Kurang 1 pcs, pas 1 pcs, lebih 1 pcs", a.text())
+    }
 }

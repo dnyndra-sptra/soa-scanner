@@ -1,5 +1,9 @@
 package com.agentsdeck.soascanner.ui
 
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
 import androidx.compose.runtime.Composable
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -21,7 +25,14 @@ import com.agentsdeck.soascanner.ui.start.StartScreen
 @Composable
 fun AppNav() {
     val nav = rememberNavController()
-    NavHost(navController = nav, startDestination = "splash") {
+    NavHost(
+        navController = nav,
+        startDestination = "splash",
+        enterTransition = { fadeIn(tween(260)) + scaleIn(initialScale = 0.98f, animationSpec = tween(260)) },
+        exitTransition = { fadeOut(tween(180)) },
+        popEnterTransition = { fadeIn(tween(220)) + scaleIn(initialScale = 0.99f, animationSpec = tween(220)) },
+        popExitTransition = { fadeOut(tween(160)) }
+    ) {
         composable("splash") {
             SplashScreen(
                 onDone = {

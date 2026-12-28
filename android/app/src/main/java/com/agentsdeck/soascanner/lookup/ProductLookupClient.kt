@@ -30,7 +30,7 @@ sealed interface LookupResult {
 /**
  * Parser respons POST /api/soa/v1/info/searchitemproducts.
  * - 200 + success:true -> pilih item yang ITEMID/BARCODE-nya persis sama dengan SKU yang di-scan;
- *   kalau hanya ada satu hasil, pakai hasil itu; kalau ambigu -> NotFound (tidak menebak nama).
+ *   kalau tidak ada yang persis sama -> NotFound (tidak menebak nama).
  * - 404 / "No data available in store !" -> NotFound
  * - 401/403 -> AuthError (memicu banner mode cache di UI)
  */
@@ -50,11 +50,12 @@ object ProductSearchParser {
             val items = (0 until data.length()).mapNotNull { data.optJSONObject(it) }
             if (items.isEmpty()) return LookupResult.NotFound
             val target = sku.trim()
-            val exact = items.firstOrNull {
+            // Hanya terima hasil yang ITEMID/BARCODE-nya persis sama dengan SKU yang di-scan;
+            // hasil tunggal yang mirip (pencarian fuzzy) tidak dipakai supaya nama tidak salah tempel.
+            val pick = items.firstOrNull {
                 it.optString("ITEMID").trim().equals(target, ignoreCase = true) ||
                     it.optString("BARCODE").trim().equals(target, ignoreCase = true)
-            }
-            val pick = exact ?: items.singleOrNull() ?: return LookupResult.NotFound
+            } ?: return LookupResult.NotFound
             val name = pick.optString("DESCRIPTION").trim().ifEmpty { pick.optString("NAME").trim() }
             if (name.isEmpty()) return LookupResult.NotFound
             LookupResult.Found(

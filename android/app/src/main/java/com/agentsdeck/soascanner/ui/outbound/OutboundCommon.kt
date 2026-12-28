@@ -97,24 +97,6 @@ fun OutboundLookupBanner(message: String, onRetry: () -> Unit, modifier: Modifie
     }
 }
 
-fun lookupStatusLabel(status: String): String = when (status) {
-    OutboundLogEntity.LOOKUP_CACHED -> "CACHE"
-    OutboundLogEntity.LOOKUP_API_OK -> "API"
-    OutboundLogEntity.LOOKUP_OFF -> "OFF"
-    else -> "FALLBACK"
-}
-
-@Composable
-fun LookupStatusPill(status: String, modifier: Modifier = Modifier) {
-    val (bg, fg) = when (status) {
-        OutboundLogEntity.LOOKUP_CACHED -> Soa.GreenSoft to Soa.Green
-        OutboundLogEntity.LOOKUP_API_OK -> Soa.AccentSoft to Soa.Accent
-        OutboundLogEntity.LOOKUP_FALLBACK -> Soa.AmberSoft to Soa.Amber
-        else -> Soa.SlateSoft to Soa.Muted
-    }
-    PillTag(text = lookupStatusLabel(status), bg = bg, fg = fg, modifier = modifier)
-}
-
 /** Warna badge kecil untuk status "nama belum ada". */
 @Composable
 fun MissingNameHint(count: Int, modifier: Modifier = Modifier) {

@@ -24,7 +24,7 @@ enum class ExportFormat(
     val mime: String,
     val note: String
 ) {
-    XLSX("Excel", "XLSX", "xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "Sheet Rekap + Log Detail"),
+    XLSX("Excel", "XLSX", "xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "Sheet Rekap per SKU"),
     DOCX("Word", "DOCX", "docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "Tabel rekap + log detail"),
     PPTX("PowerPoint", "PPTX", "pptx", "application/vnd.openxmlformats-officedocument.presentationml.presentation", "Slide tabel, paginasi otomatis"),
     PDF("PDF", "PDF", "pdf", "application/pdf", "Paginasi otomatis, header tabel berulang")

@@ -54,6 +54,9 @@ interface ItemDao {
     @Query("SELECT * FROM transfer_items WHERE session_id = :sessionId ORDER BY no_urut ASC, id ASC")
     fun observeBySession(sessionId: Long): Flow<List<TransferItemEntity>>
 
+    @Query("SELECT * FROM transfer_items WHERE session_id = :sessionId ORDER BY no_urut ASC, id ASC")
+    suspend fun getAllBySession(sessionId: Long): List<TransferItemEntity>
+
     @Query("SELECT * FROM transfer_items WHERE session_id = :sessionId AND sku_id = :code COLLATE NOCASE ORDER BY no_urut ASC, id ASC")
     suspend fun findBySku(sessionId: Long, code: String): List<TransferItemEntity>
 

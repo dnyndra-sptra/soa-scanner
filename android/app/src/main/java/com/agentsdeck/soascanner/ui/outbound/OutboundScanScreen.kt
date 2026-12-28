@@ -73,6 +73,7 @@ import com.agentsdeck.soascanner.R
 import com.agentsdeck.soascanner.SoaApp
 import com.agentsdeck.soascanner.data.OutboundLogEntity
 import com.agentsdeck.soascanner.data.OutboundSessionEntity
+import com.agentsdeck.soascanner.model.ItemStatus
 import com.agentsdeck.soascanner.ui.components.Dot
 import com.agentsdeck.soascanner.ui.components.IconBtn
 import com.agentsdeck.soascanner.ui.components.KeepScreenOn
@@ -82,6 +83,7 @@ import com.agentsdeck.soascanner.ui.components.SoaButton
 import com.agentsdeck.soascanner.ui.components.SystemBars
 import com.agentsdeck.soascanner.ui.scan.CameraPreview
 import com.agentsdeck.soascanner.ui.scan.ScanFeedback
+import com.agentsdeck.soascanner.ui.scan.VoiceAnnouncer
 import com.agentsdeck.soascanner.ui.theme.Soa
 import com.agentsdeck.soascanner.util.Formats
 
@@ -144,14 +146,23 @@ fun OutboundScanScreen(
     }
 
     val feedback = remember { ScanFeedback(context) }
+    val voice = remember { VoiceAnnouncer(context) }
     DisposableEffect(Unit) {
-        onDispose { feedback.release() }
+        onDispose {
+            feedback.release()
+            voice.release()
+        }
     }
     LaunchedEffect(Unit) {
         vm.events.collect { event ->
             when (event) {
                 is OutboundScanEvent.Feedback -> if (soundState.value) feedback.playOutbound(event.newSku)
                 is OutboundScanEvent.Message -> Toast.makeText(context, event.text, Toast.LENGTH_SHORT).show()
+                is OutboundScanEvent.Announce -> if (soundState.value) voice.announce(event.text)
+                OutboundScanEvent.InvalidBarcode -> {
+                    if (soundState.value) feedback.play(ItemStatus.TIDAK_DI_LIST)
+                    Toast.makeText(context, "Barcode bukan ID produk", Toast.LENGTH_SHORT).show()
+                }
             }
         }
     }
@@ -237,7 +248,7 @@ fun OutboundScanScreen(
                             letterSpacing = (-0.15).sp, maxLines = 1, overflow = TextOverflow.Ellipsis
                         )
                         Text(
-                            "${state.totalQty} pcs · ${state.uniqueSku} SKU",
+                            "${state.totalQty} pcs",
                             color = Color(0xB3FFFFFF), fontSize = 10.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
                         )
                     }
@@ -444,16 +455,12 @@ private fun OutboundLastScanCard(state: OutboundScanUiState, onTap: (OutboundLog
         if (log == null) {
             Text("Belum ada scan", color = Soa.Ink, fontSize = 17.5.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.3).sp)
             Spacer(Modifier.height(8.dp))
-            Text("0 pcs · 0 SKU", color = Soa.Muted, fontSize = 11.sp)
+            Text("0 pcs", color = Soa.Muted, fontSize = 11.sp)
         } else {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    log.skuId, modifier = Modifier.weight(1f),
-                    color = Soa.Muted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis
-                )
-                LookupStatusPill(log.lookupStatus)
-            }
+            Text(
+                log.skuId, color = Soa.Muted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold,
+                maxLines = 1, overflow = TextOverflow.Ellipsis
+            )
             Spacer(Modifier.height(3.dp))
             val hasName = !log.namaProduk.isNullOrBlank() && log.namaProduk != "-"
             if (hasName) {
@@ -494,20 +501,11 @@ private fun OutboundStatsRow(state: OutboundScanUiState) {
     Column(Modifier.padding(top = 13.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
             Text(
-                buildAnnotatedString {
-                    withStyle(SpanStyle(color = Soa.Ink, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)) { append(state.totalQty.toString()) }
-                    withStyle(SpanStyle(color = Soa.Muted, fontSize = 12.sp)) { append(" pcs · ") }
-                    withStyle(SpanStyle(color = Soa.Ink, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)) { append(state.uniqueSku.toString()) }
-                    withStyle(SpanStyle(color = Soa.Muted, fontSize = 12.sp)) { append(" SKU unik") }
-                },
-                modifier = Modifier.weight(1f), fontSize = 12.sp, color = Soa.Muted
+                "${state.totalQty} pcs",
+                modifier = Modifier.weight(1f), color = Soa.Ink, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold
             )
-            when {
-                state.pendingLookups > 0 -> Text(
-                    "Mencari nama · ${state.pendingLookups}",
-                    color = Soa.Accent, fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold
-                )
-                state.missingNames > 0 -> Text(
+            if (state.missingNames > 0) {
+                Text(
                     "${state.missingNames} tanpa nama",
                     color = Soa.Amber, fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold
                 )
@@ -516,7 +514,6 @@ private fun OutboundStatsRow(state: OutboundScanUiState) {
         Spacer(Modifier.height(7.dp))
         Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0xFFE4EAF1)))
         Row(Modifier.fillMaxWidth().padding(top = 9.dp)) {
-            OutboundStatCell("TRANSAKSI", state.logs.size, Soa.Ink, Modifier.weight(1f))
             OutboundStatCell("SKU UNIK", state.uniqueSku, Soa.Accent, Modifier.weight(1f))
             OutboundStatCell("BELUM BERNAMA", state.missingNames, if (state.missingNames > 0) Soa.Amber else Soa.Muted, Modifier.weight(1f))
             OutboundStatCell("TOTAL PCS", state.totalQty, Soa.Green, Modifier.weight(1f))

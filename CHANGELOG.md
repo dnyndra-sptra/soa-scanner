@@ -1,5 +1,19 @@
 # Riwayat Versi
 
+## 1.3.0 — 26 Desember 2026
+
+- **Scanner (Transfer Order & Recek EDP):** satu frame maksimal satu scan; label produk dengan barcode ISBN + barcode ID hanya men-scan barcode ID (prefer non-ISBN), barcode lain di frame yang sama dikunci sampai hilang dari kamera; cooldown 700 ms antar scan. QR/2D tidak dibaca lagi.
+- **Validasi barcode acak (Transfer Order):** barcode hasil kamera harus ID produk (diawali ≥ 5 digit, bukan ISBN-13 polos `978/979`); kode acak/potongan seperti `D1` ditolak dengan bunyi error + toast "Barcode bukan ID produk". Lookup nama juga hanya menerima hasil dengan ITEMID/BARCODE yang persis sama (tidak lagi memakai satu hasil fuzzy).
+- **Suara lebih kencang:** `ToneGenerator` volume 100 + nada lebih panjang.
+- **Voice-over TTS (Bahasa Indonesia):** Transfer Order → "Total X pcs" (total qty SKU yang di-scan); Recek EDP → "Kurang X pcs, pas Y pcs, lebih Z pcs". Mengikuti setelan suara scanner.
+- **Pencarian:** kolom cari SKU/nama produk di layar Rekap dan sheet Riwayat Transfer Order.
+- **Angka diringkas:** semua tampilan Transfer Order memakai total pcs (jumlah transaksi dihapus dari kartu sesi, statistik, baris rekap, dialog selesai, ringkasan teks).
+- **Label cache/API dihapus dari UI:** pil status CACHE/API/FALLBACK/OFF & chip "Mencari nama" tidak ditampilkan lagi.
+- **Excel:** sheet `Log Detail` dihapus — export .xlsx hanya berisi sheet `Rekap`.
+- **Animasi:** transisi antar layar fade + scale halus; splash logo muncul dengan animasi fade/scale.
+- **Tes:** 56 → 61 (BarcodeDebouncer 8 kasus baru API 1-scan-per-frame, validasi barcode, ringkasan pcs, total qty per SKU).
+
+
 ## 1.2.1 — 26 Desember 2026
 
 - **Nama file export bisa diedit & berlaku untuk Bagikan:** sheet Export kini punya kolom **Nama File** (default = nama sesi, mis. `Transfer Order 25 Des 2026, 10.00`) dengan ekstensi mengikuti format; nama yang sama dipakai untuk **Simpan ke File** (SAF) maupun **Bagikan** via FileProvider, jadi file yang dibagikan tidak lagi memakai nama `rekap_<judul>_<stempel waktu>`. Karakter tidak sah (`/ \ : * ? " < > |`) dibersihkan otomatis; nama kosong → `Transfer Order`.

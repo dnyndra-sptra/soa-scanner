@@ -46,12 +46,12 @@ class ProductLookupTest {
         assertEquals(LookupResult.NotFound, ProductSearchParser.parse(200, multiJson, "LAUT"))
     }
 
-    @Test fun parser_uses_single_result_even_without_exact_match_and_falls_back_to_name() {
+    @Test fun parser_requires_exact_match_even_when_only_one_result() {
         val r = ProductSearchParser.parse(200, singleJson, "208405222")
         assertTrue(r is LookupResult.Found)
         assertEquals("SEULGI FLOWER POT 13H ROSE ORANGE ST", (r as LookupResult.Found).name)
-        val other = ProductSearchParser.parse(200, singleJson, "999")
-        assertTrue(other is LookupResult.Found)
+        // satu hasil tapi tidak persis sama (pencarian fuzzy) → tidak dipakai, nama tidak menebak
+        assertEquals(LookupResult.NotFound, ProductSearchParser.parse(200, singleJson, "999"))
     }
 
     @Test fun parser_handles_status_codes_and_bad_json() {

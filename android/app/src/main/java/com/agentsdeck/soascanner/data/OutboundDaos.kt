@@ -73,6 +73,9 @@ interface OutboundLogDao {
     @Query("SELECT COUNT(*) FROM outbound_logs WHERE session_id = :sessionId AND sku_id = :sku")
     suspend fun countBySku(sessionId: Long, sku: String): Int
 
+    @Query("SELECT COALESCE(SUM(qty), 0) FROM outbound_logs WHERE session_id = :sessionId AND sku_id = :sku")
+    suspend fun totalQtyForSku(sessionId: Long, sku: String): Int
+
     @Query(
         """
         SELECT

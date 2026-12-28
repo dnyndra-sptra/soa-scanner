@@ -44,6 +44,7 @@ data class ScanUiState(
 sealed interface ScanEvent {
     data class Feedback(val result: ScanResult) : ScanEvent
     data class Message(val text: String) : ScanEvent
+    data class Announce(val text: String) : ScanEvent
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -85,6 +86,8 @@ class ScanViewModel(app: Application) : AndroidViewModel(app) {
                 if (session.status != SessionEntity.AKTIF) return@withLock
                 val result = repo.recordScan(id, raw)
                 _events.emit(ScanEvent.Feedback(result))
+                val summary = repo.scanAnnouncement(id)
+                _events.emit(ScanEvent.Announce(summary.text()))
             }
         }
     }
